@@ -1,0 +1,145 @@
+{
+  "dependencies": {
+    "font": {
+      "license": {
+        "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+        "url": "https://raw.githubusercontent.com/google/fonts/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc/OFL.txt"
+      },
+      "ttf": {
+        "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+        "url": "https://raw.githubusercontent.com/google/fonts/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+      }
+    },
+    "mac-arm64": {
+      "ffmpeg": {
+        "binary": "6d175a4743ca50256e89a8cdd731100f9cee33bd79aeea46894d209410dc6617",
+        "member": "imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1",
+        "sha256": "b1ae3173414b5fc5f538a726c4e48ea97edc0d2cdc11f103afee655c463fa742",
+        "url": "https://files.pythonhosted.org/packages/40/5c/f3d8a657d362cc93b81aab8feda487317da5b5d31c0e1fdfd5e986e55d17/imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl"
+      },
+      "pillow": {
+        "sha256": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52",
+        "url": "https://files.pythonhosted.org/packages/39/4b/f2ed53d83aa44ac19599ac0a54897f867fafb95f406980d1e24083f8cbe3/pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl"
+      },
+      "python": {
+        "binary": "2ad0907eef28bbbd3644a81cb95122e8f75ed7c33b2a8abc953f9480b3d1ef95",
+        "sha256": "608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
+      }
+    },
+    "mac-x64": {
+      "ffmpeg": {
+        "binary": "4a4a968b98859588e98500ae25973d80a5ca5eed0724222b9f76360dcb72a001",
+        "member": "imageio_ffmpeg/binaries/ffmpeg-macos-x86_64-v7.1",
+        "sha256": "9d2baaf867088508d4a3458e61eeb30e945c4ad8016025545f66c4b5aaef0a61",
+        "url": "https://files.pythonhosted.org/packages/da/58/87ef68ac83f4c7690961bce288fd8e382bc5f1513860fc7f90a9c1c1c6bf/imageio_ffmpeg-0.6.0-py3-none-macosx_10_9_intel.macosx_10_9_x86_64.whl"
+      },
+      "pillow": {
+        "sha256": "67c8d44ad89fa7eb88de5d6ef6199b1e03dd24974f85a67639fc8badb801fe79",
+        "url": "https://files.pythonhosted.org/packages/7a/b8/58d79332229482eb0d27c82973850808c19d37e5bdc14443d3417bd373f5/pillow-13.0.0-cp312-cp312-macosx_10_13_x86_64.whl"
+      },
+      "python": {
+        "binary": "761a512d3991ff23036b96ad79c2ca383db88725e843d7ee36b0b2d9e671e6f2",
+        "sha256": "c6383b7e07bfda82bde259e716b1a66b57e794601bc883c4a60a14d5685fa995",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"
+      }
+    },
+    "win-x64": {
+      "ffmpeg": {
+        "binary": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+        "member": "imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe",
+        "sha256": "02fa47c83703c37df6bfe4896aab339013f62bf02c5ebf2dce6da56af04ffc0a",
+        "url": "https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl"
+      },
+      "pillow": {
+        "sha256": "ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b",
+        "url": "https://files.pythonhosted.org/packages/ff/cd/73a79ecdc822076002eb24b5e1e4a530b0bb5310fcb6d239abbec877110b/pillow-13.0.0-cp312-cp312-win_amd64.whl"
+      },
+      "python": {
+        "binary": "480a41649fc676142204482e0d688ddda9bd68048d7e86b43b9ed7e55127dd54",
+        "sha256": "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+      }
+    }
+  },
+  "files": {
+    "LICENSE": "55eb3fe38a2380586c3a50875dc04a27849accb7e248d0135986b2a7688446d3",
+    "THIRD_PARTY.md": "bd458b8dc75e7ab4f5ad80f6c1733f16cf06c17f8ffc16391cc996d86a75f79b",
+    "kit/ENTRY.md": "17383a378a8bfa527a53e42833c1f0cb6b98fffb6c93f1e119f7bcc42f2ac226",
+    "kit/GUIDE.md": "f53828526255d584b0a21804e553fa644d9687c18e548bd3acc112d1428781fd",
+    "kit/README.md": "3155800b061459c2d8243921a78afea5fc4822cc27f2d06d535e44c19017ae19",
+    "kit/app.js": "f8f8f9bf3a95696cc5e38bbf461c5b80e927ecec1f8593034b75edcbc2a3f4dd",
+    "kit/desk.py": "76524455d5c27df8a6d87a87082683eb1db668d6664f806ea7e53a9b1be00aa8",
+    "kit/director.py": "47a90d2c28667c4d2ad19aaae9759b25d59920916b486200ac219a3575bfeda5",
+    "kit/docs/knowledge/README.md": "5c506d9a7fd635111c8f45a12b73797e240a5f464f465e825beb7de6c9767a4e",
+    "kit/docs/knowledge/benchmarks.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "kit/docs/knowledge/ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kit/docs/knowledge/preflight-validation.md": "001601b696e3b0d7444c768ed481b1a642b6b6f776cf6d8cfd2d5ce73fc47cb4",
+    "kit/docs/knowledge/taste.md": "49fc72760d4e58c5ccd4940ef200ea315a5401e646ee1d02c1a21dc497c415d6",
+    "kit/docs/playbooks/course.md": "dc5fa2bf1ec1a9f5ba3a1e1ecccd1c3a361d114a82ea1319328d504c4a637a05",
+    "kit/docs/playbooks/footage-cut.md": "837ae1706dbf094fbd65b95623b4f867904a8d5b765b56e41991fc9922dc1c16",
+    "kit/docs/playbooks/pop.md": "c67f922f6eb8465d6209a03c7e8750c26cb086f3a39a9248d9b1e38d594e729a",
+    "kit/docs/playbooks/sound.md": "caf771f38f839a0bb179c3871fb3c33fa0bda1082fecd9726325729ca1b24b0b",
+    "kit/index.html": "c7f6defc777405673b94310c1765134eeefe3c9d6dab53627fa1482e204de3c0",
+    "kit/media.py": "f5fa2e8edc41a079610e6ec47a5f0955a212813771c5a10785a8ef57c17e5cc5",
+    "kit/platform_support.py": "bea801191579601dba565c689b7920f268a9497ec5b50e66ccb09f78a95f959c",
+    "kit/skills/suva-footage-editing/SKILL.md": "1cdf5cc35c4a10b78bfcfe9b3494c841cd29303d4899fc0db545a13137200240",
+    "kit/skills/suva-motion-design/SKILL.md": "facc42b5eecde6be1fff936460476e1a3b2601f59fd7173c304dc41eea4e577c",
+    "kit/skills/suva-sound-design/SKILL.md": "c3b238d44e0e6753f70935dd1a9f2a5fddcdf3de2d54944631b94d07ff01b1ee",
+    "kit/skills/suva-video-director/SKILL.md": "b54c0e7f79d1642f254335f5fd59ea789767ed94c3a39f401d2026050e70b401",
+    "kit/skills/suva-video-quality-check/SKILL.md": "bb275ffe62e328d738e936be29bcd263f4e5c0f025fbd630ca1f0cf52c79eef4",
+    "kit/studio.py": "c4770c9cf6f7bf10959b4a0150d62fcfef35502d1e3f7ce9143c1e6337264940",
+    "kit/style.css": "7f8e9eac3df4bd64289c919c48103d003f28bc0dad95635a7ea4d378456c7057",
+    "kit/ve.py": "c2fb6c78975122799ed04070b20eb3a56e3037c534ab1b9e2b36f1899b4cf617"
+  },
+  "installer": "f3bc48270f452a80789a73540dcaa712fd287718232babbe155f30a20296f65b",
+  "legacy": {
+    "1.0.0": {
+      "GUIDE.md": "304ecb1d802c71a268312a3669820c8819b0bd52e6cb64aedc37a8714635f463",
+      "VERSION": "92521fc3cbd964bdc9f584a991b89fddaa5754ed1cc96d6d42445338669c1305",
+      "desk.html": "81ed5b1bea998eb048f79086a80d8f0666ee1af0ec068b634e0cc125212c527f",
+      "desk.py": "5610e37741897a4c646c4d5824afcd3c9a8e5aa36caffc3604b43a4a6a2ebb43",
+      "media.py": "a3f7222077dff5f00f395a1febe23305846a3e9b11e2be8961907ef8e5b44bc4",
+      "studio.py": "4bfaf323250946d95f1a53ec9084ac2096039f67ac8256d0845c7a3b9466b8c2",
+      "ve": "6714953f12254f0e66f3d772c196e32c1bd90add46e51d766003fe5ac5df4076"
+    },
+    "1.1.0": {
+      "GUIDE.md": "7d589e90ec7cd5439f086bc0811185a87ae654b7f633aaf7c4a59fe86b44ea1b",
+      "README.md": "9560f74679bfa6faa9c8e3dd7131474df33ac49208d3bffd8645133fd19ece49",
+      "VERSION": "7fbd210ebec11f65a97190ef900795c4b8da3805af3f5a1b8d1d272556b292ca",
+      "app.js": "7a9f23178e4aeced1e5ffca666930fbf1a7e9167632910d2b12aa1a6e0e7a44a",
+      "desk.py": "4c28ee2fb9e383d2f36d64c159dc71240342820469bfe119a6493ce49c8b5649",
+      "director.py": "10c51e8643721a5fd48570c1e7789db62ac276a85dd74df580eb37bb34d5b8c1",
+      "index.html": "ed2e5cbbbab73912a7866a547c0f15fd71d150fedacdd777f4ff98703e71069a",
+      "installed.json": "372d9e632b686aacf015290361652ee91a83527076e482a68c00fb4fdd965d8f",
+      "media.py": "446998216e964fd7830712348bd978cb7e37422faa81dc0c43fbf22baa2c84c3",
+      "studio.py": "a08dfd5bad4cd3b9e445a40eb0bcdbbfcfac15fecdc6472385fd75020a6a0da3",
+      "style.css": "ee99a3d779759721d12d7b0732f0553159438d86c5ecc4fbb8baaa5d9035baf2",
+      "ve": "6714953f12254f0e66f3d772c196e32c1bd90add46e51d766003fe5ac5df4076"
+    },
+    "engine": "6d175a4743ca50256e89a8cdd731100f9cee33bd79aeea46894d209410dc6617",
+    "entry": "\n<!-- VideoEdit start -->\n## \u89c6\u9891\u5de5\u574a\n\u672c\u9879\u76ee\u6709\u672c\u5730\u89c6\u9891\u5de5\u574a\u3002\u6536\u5230\u89c6\u9891\u526a\u8f91\u3001\u5236\u4f5c\u3001\u6539\u7248\u3001\u7ee7\u7eed\u4e0a\u6b21\u3001\u67e5\u770b\u5de5\u4f5c\u53f0\u6216\u5bfc\u51fa\u8bf7\u6c42\uff0c\u5148\u8bfb\u9879\u76ee\u6839\u76ee\u5f55\u7684 `\u89c6\u9891\u5de5\u574a/GUIDE.md` \u5e76\u6267\u884c\u3002\u6bcf\u9879\u521b\u4f5c\u5148\u767b\u8bb0\u4efb\u52a1\uff0c\u518d\u5904\u7406\u7d20\u6750\u3002\u7528\u9879\u76ee\u8bb0\u5f55\u7eed\u4f5c\uff0c\u5728\u53d1\u8d77\u7684\u5bf9\u8bdd\u4e2d\u4ea4\u4ed8 MP4\u3002\u4e0d\u8981\u8981\u6c42\u5b66\u5458\u6267\u884c\u547d\u4ee4\u3002\n<!-- VideoEdit end -->\n",
+    "extra": "\u5bfc\u6f14\u53f0\u3001\u6279\u6ce8\u6216\u89c6\u9891\u9879\u76ee\u77e5\u8bc6\u5e93\u76f8\u5173\u9700\u6c42\u540c\u6837\u6309 \u89c6\u9891\u5de5\u574a/GUIDE.md \u5904\u7406\u3002\u9879\u76ee\u6280\u80fd\u4f4d\u4e8e .agents/skills/videoedit-director/SKILL.md\u3002\n",
+    "skill": "cc4791c71a61fc275f408e63344b6d1d966221728bfd08358283d9e6e3d2cadc"
+  },
+  "managed": [
+    "GUIDE.md",
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY.md",
+    "VERSION",
+    "app.js",
+    "desk.py",
+    "director.py",
+    "index.html",
+    "media.py",
+    "platform_support.py",
+    "studio.py",
+    "style.css",
+    "ve",
+    "ve.cmd",
+    "ve.py"
+  ],
+  "runtime": "0c267d1edd30",
+  "version": "2.0.0"
+}

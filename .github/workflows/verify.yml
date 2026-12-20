@@ -1,0 +1,24 @@
+name: Native install and video tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, stable]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -IB -X utf8 tests/build.py --check
+      - run: python -IB -X utf8 tests/smoke.py

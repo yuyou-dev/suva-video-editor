@@ -1,0 +1,29 @@
+{
+  "1.0.0": {
+    "GUIDE.md": "304ecb1d802c71a268312a3669820c8819b0bd52e6cb64aedc37a8714635f463",
+    "VERSION": "92521fc3cbd964bdc9f584a991b89fddaa5754ed1cc96d6d42445338669c1305",
+    "desk.html": "81ed5b1bea998eb048f79086a80d8f0666ee1af0ec068b634e0cc125212c527f",
+    "desk.py": "5610e37741897a4c646c4d5824afcd3c9a8e5aa36caffc3604b43a4a6a2ebb43",
+    "media.py": "a3f7222077dff5f00f395a1febe23305846a3e9b11e2be8961907ef8e5b44bc4",
+    "studio.py": "4bfaf323250946d95f1a53ec9084ac2096039f67ac8256d0845c7a3b9466b8c2",
+    "ve": "6714953f12254f0e66f3d772c196e32c1bd90add46e51d766003fe5ac5df4076"
+  },
+  "1.1.0": {
+    "GUIDE.md": "7d589e90ec7cd5439f086bc0811185a87ae654b7f633aaf7c4a59fe86b44ea1b",
+    "README.md": "9560f74679bfa6faa9c8e3dd7131474df33ac49208d3bffd8645133fd19ece49",
+    "VERSION": "7fbd210ebec11f65a97190ef900795c4b8da3805af3f5a1b8d1d272556b292ca",
+    "app.js": "7a9f23178e4aeced1e5ffca666930fbf1a7e9167632910d2b12aa1a6e0e7a44a",
+    "desk.py": "4c28ee2fb9e383d2f36d64c159dc71240342820469bfe119a6493ce49c8b5649",
+    "director.py": "10c51e8643721a5fd48570c1e7789db62ac276a85dd74df580eb37bb34d5b8c1",
+    "index.html": "ed2e5cbbbab73912a7866a547c0f15fd71d150fedacdd777f4ff98703e71069a",
+    "installed.json": "372d9e632b686aacf015290361652ee91a83527076e482a68c00fb4fdd965d8f",
+    "media.py": "446998216e964fd7830712348bd978cb7e37422faa81dc0c43fbf22baa2c84c3",
+    "studio.py": "a08dfd5bad4cd3b9e445a40eb0bcdbbfcfac15fecdc6472385fd75020a6a0da3",
+    "style.css": "ee99a3d779759721d12d7b0732f0553159438d86c5ecc4fbb8baaa5d9035baf2",
+    "ve": "6714953f12254f0e66f3d772c196e32c1bd90add46e51d766003fe5ac5df4076"
+  },
+  "engine": "6d175a4743ca50256e89a8cdd731100f9cee33bd79aeea46894d209410dc6617",
+  "entry": "\n<!-- VideoEdit start -->\n## 视频工坊\n本项目有本地视频工坊。收到视频剪辑、制作、改版、继续上次、查看工作台或导出请求，先读项目根目录的 `视频工坊/GUIDE.md` 并执行。每项创作先登记任务，再处理素材。用项目记录续作，在发起的对话中交付 MP4。不要要求学员执行命令。\n<!-- VideoEdit end -->\n",
+  "extra": "导演台、批注或视频项目知识库相关需求同样按 视频工坊/GUIDE.md 处理。项目技能位于 .agents/skills/videoedit-director/SKILL.md。\n",
+  "skill": "cc4791c71a61fc275f408e63344b6d1d966221728bfd08358283d9e6e3d2cadc"
+}

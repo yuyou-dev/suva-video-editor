@@ -1,0 +1,25 @@
+const {chromium}=require("playwright"),assert=require('node:assert/strict')
+const [url,dir]=process.argv.slice(2)
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ try{
+ const page=await browser.newPage({viewport:{width:1440,height:910}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto(url)
+ await page.waitForSelector('.note.done')
+ await page.locator('#cuts').getByRole('button',{name:'第 2 版',exact:true}).click()
+ await page.waitForFunction(()=>document.querySelector('#video').currentSrc.endsWith('/2/preview.mp4')&&document.querySelector('#video').readyState>=1)
+ await page.evaluate(()=>document.querySelector('#video').currentTime=1.5)
+ await page.waitForFunction(()=>document.querySelector('#tc-frame').innerText==='45'&&!document.querySelector('#video').seeking)
+ await page.screenshot({path:dir+'/director.png'})
+ await page.locator('.note .h a').click()
+ await page.waitForFunction(()=>document.querySelector('#video').currentSrc.endsWith('/1/preview.mp4')&&document.querySelector('#tc-frame').innerText==='45')
+ await page.waitForSelector('.pin.done')
+ await page.locator('.note button').click()
+ await page.waitForSelector('.note:not(.done)')
+ await page.locator('.note button').click()
+ await page.waitForSelector('.note',{state:'detached'})
+ assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

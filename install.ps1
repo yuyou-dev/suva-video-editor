@@ -1,0 +1,63 @@
+param([ValidateSet('install','update')][string]$Action='install')
+$ErrorActionPreference = 'Stop'
+$version = '2.0.0'
+$manifestSha = '7ae47002ecd7d1d51b892975dee9662f95b5c644758c2be765a04bbef0091a12'
+$target = 'win-x64'
+if (-not [Environment]::Is64BitOperatingSystem -or $env:OS -ne 'Windows_NT') {
+    throw 'SUVA requires 64-bit Windows. On macOS use install.sh.'
+}
+$root = (Get-Location).ProviderPath
+$src = $PSScriptRoot
+$tmp = Join-Path $root ('.suva-setup.' + [guid]::NewGuid().ToString('N').Substring(0,10))
+$created = $false
+$system = [Environment]::SystemDirectory
+function Get-SuvaFile($Url, $File) {
+    & (Join-Path $system 'curl.exe') -q -fsSL --proto '=https' --retry 2 --connect-timeout 30 --max-time 300 $Url -o $File
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $Url" }
+}
+function Test-SuvaFile($File, $Expected) {
+    $item = Get-Item -LiteralPath $File -Force
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -ne $Expected) {
+        throw "SUVA integrity check failed: $File"
+    }
+}
+$null = New-Item -ItemType Directory -Path $tmp
+try {
+    if (-not (Test-Path -LiteralPath (Join-Path $src 'release.json'))) {
+        $src = $tmp
+        $base = "https://raw.githubusercontent.com/yuyou-dev/suva-video-editor/v$version"
+        foreach ($file in @('release.json', 'install.py')) {
+            Get-SuvaFile "$base/$file" (Join-Path $src $file)
+        }
+    }
+    $release = Join-Path $src 'release.json'
+    Test-SuvaFile $release $manifestSha
+    $spec = Get-Content -Raw -LiteralPath $release -Encoding UTF8 | ConvertFrom-Json
+    $installer = Join-Path $src 'install.py'
+    Test-SuvaFile $installer $spec.installer
+    $runtime = Join-Path $root ".suva-$target-$($spec.runtime)"
+    $python = $spec.dependencies.$target.python
+    $ready = Join-Path $runtime '.ready'
+    if (Test-Path -LiteralPath $runtime) {
+        if (((Get-Item -LiteralPath $runtime -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            -not (Test-Path -LiteralPath $ready -PathType Leaf)) { throw 'Runtime directory conflict' }
+    } else {
+        $null = New-Item -ItemType Directory -Path $runtime
+        $created = $true
+        $archive = Join-Path $tmp 'runtime.tar.gz'
+        Get-SuvaFile $python.url $archive
+        Test-SuvaFile $archive $python.sha256
+        & (Join-Path $system 'tar.exe') -xzf $archive -C $runtime
+        if ($LASTEXITCODE -ne 0) { throw 'Python installation failed' }
+    }
+    $exe = Join-Path $runtime 'python\python.exe'
+    Test-SuvaFile $exe $python.binary
+    & $exe -IB -X utf8 $installer $target $Action $tmp
+    if ($LASTEXITCODE -ne 0) { throw 'SUVA installation failed. See the preceding diagnostic.' }
+} finally {
+    if ($created -and -not (Test-Path -LiteralPath $ready)) {
+        Remove-Item -LiteralPath $runtime -Recurse -Force
+    }
+    Remove-Item -LiteralPath $tmp -Recurse -Force
+}
