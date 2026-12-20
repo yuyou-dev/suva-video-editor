@@ -85,8 +85,12 @@ def get_sources(spec, tmp, client=None):
             check(Path(client).is_absolute(), "请使用本机已授权的 GitHub CLI")
             endpoint = "repos/yuyou-dev/suva-video-editor/tarball/v" + spec["version"]
             with archive.open("xb") as stream:
-                subprocess.run([client, "api", "--hostname", "github.com", endpoint],
-                               stdout=stream, check=True, timeout=150)
+                subprocess.run(
+                    [client, "api", "--hostname", "github.com", endpoint],
+                    stdout=stream,
+                    check=True,
+                    timeout=150,
+                )
         else:
             download(
                 "https://codeload.github.com/yuyou-dev/suva-video-editor/tar.gz/refs/tags/v"
@@ -265,7 +269,9 @@ def layout(spec, data, runtime, target, client=None):
         "target": target,
         "runtime": runtime.name,
         "entry": entry,
-        "source": "github-private" if client else (str(SOURCE) if (SOURCE / "kit").is_dir() else "github-stable"),
+        "source": "github-private"
+        if client
+        else (str(SOURCE) if (SOURCE / "kit").is_dir() else "github-stable"),
         "engine": config["ffmpeg"]["binary"],
         "skills": skills,
         "program": {k: digest(v) for k, v in data.items() if not k.startswith("docs/")},

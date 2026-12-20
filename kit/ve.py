@@ -35,9 +35,20 @@ def update(local=None):
             script = Path(tmp) / name
             endpoint = "repos/yuyou-dev/suva-video-editor/contents/" + name + "?ref=stable"
             with script.open("xb") as stream:
-                subprocess.run([client, "api", "--hostname", "github.com", "-H",
-                                "Accept: application/vnd.github.raw+json", endpoint],
-                               check=True, stdout=stream, timeout=90)
+                subprocess.run(
+                    [
+                        client,
+                        "api",
+                        "--hostname",
+                        "github.com",
+                        "-H",
+                        "Accept: application/vnd.github.raw+json",
+                        endpoint,
+                    ],
+                    check=True,
+                    stdout=stream,
+                    timeout=90,
+                )
         else:
             script = Path(tmp) / name
             subprocess.run(

@@ -41,7 +41,11 @@ def call(args, ok=True, payload=b""):
     r = subprocess.run(
         args, cwd=project, capture_output=True, check=False, input=payload, timeout=1000
     )
-    assert (r.returncode == 0) == ok, (r.returncode, r.stdout[-400:], r.stderr[-1200:])
+    assert (r.returncode == 0) == ok, (
+        r.returncode,
+        r.stdout[-400:],
+        r.stderr[-2800:].decode("utf8", "replace"),
+    )
     return r.stdout
 
 

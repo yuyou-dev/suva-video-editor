@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $version = '2.0.1'
-$manifestSha = 'f0bdd74ff14fb732fd2dc45ccfb272f7745460defdf565dd7144c9484e0e3065'
+$manifestSha = '1102b60e2af0208d024d3160ccbe9b03a55a754aa124d6bace8d7ba8d7b5ab11'
 $target = 'win-x64'
 if (-not [Environment]::Is64BitOperatingSystem -or $env:OS -ne 'Windows_NT') {
     throw 'SUVA requires 64-bit Windows. On macOS use install.sh.'
@@ -71,7 +71,11 @@ try {
         $archive = Join-Path $tmp 'runtime.tar.gz'
         Get-SuvaFile $python.url $archive
         Test-SuvaFile $archive $python.sha256
-        & (Join-Path $system 'tar.exe') -xzf $archive -C $runtime
+        # Inbox tar can replace Chinese characters in argv with '?'. Its working
+        # directory is already the project. Pass only generated ASCII names.
+        $archiveArg = Join-Path ([IO.Path]::GetFileName($tmp)) 'runtime.tar.gz'
+        $runtimeArg = [IO.Path]::GetFileName($runtime)
+        & (Join-Path $system 'tar.exe') -xzf $archiveArg -C $runtimeArg
         if ($LASTEXITCODE -ne 0) { throw 'Python installation failed' }
     }
     $exe = Join-Path $runtime 'python\python.exe'

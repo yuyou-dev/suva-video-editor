@@ -11,7 +11,7 @@ PATH=/usr/bin:/bin
 export PATH
 umask 077
 version=2.0.1
-manifest_sha=f0bdd74ff14fb732fd2dc45ccfb272f7745460defdf565dd7144c9484e0e3065
+manifest_sha=1102b60e2af0208d024d3160ccbe9b03a55a754aa124d6bace8d7ba8d7b5ab11
 action=${1:-install}
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64) target=mac-arm64 ;;
