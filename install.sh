@@ -1,11 +1,17 @@
 #!/bin/sh
 # Run from the student's project. The script may live in a separate checkout.
 set -eu
+client=
+case "${2:-default}" in
+  private) client=$(command -v gh) || { echo 'Private GitHub source requires gh' >&2; exit 1; } ;;
+  default) ;;
+  *) exit 1 ;;
+esac
 PATH=/usr/bin:/bin
 export PATH
 umask 077
-version=2.0.0
-manifest_sha=7ae47002ecd7d1d51b892975dee9662f95b5c644758c2be765a04bbef0091a12
+version=2.0.1
+manifest_sha=f0bdd74ff14fb732fd2dc45ccfb272f7745460defdf565dd7144c9484e0e3065
 action=${1:-install}
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64) target=mac-arm64 ;;
@@ -29,7 +35,13 @@ verify() {
     { echo "SUVA integrity check failed: $1" >&2; exit 1; }
 }
 base="https://raw.githubusercontent.com/yuyou-dev/suva-video-editor/v$version"
-if [ ! -f "$src/release.json" ]; then
+if [ -n "$client" ]; then
+  src=$tmp
+  for file in release.json install.py; do
+    "$client" api --hostname github.com -H 'Accept: application/vnd.github.raw+json' \
+      "repos/yuyou-dev/suva-video-editor/contents/$file?ref=v$version" > "$src/$file"
+  done
+elif [ ! -f "$src/release.json" ]; then
   src=$tmp
   fetch "$base/release.json" "$src/release.json"
   fetch "$base/install.py" "$src/install.py"
@@ -48,4 +60,4 @@ else
   [ ! -L "$runtime" ] && [ -f "$runtime/.ready" ] || { echo 'Runtime directory conflict' >&2; exit 1; }
 fi
 verify "$py" "$(get dependencies.$target.python.binary)"
-"$py" -IB -X utf8 "$src/install.py" "$target" "$action" "$tmp"
+"$py" -IB -X utf8 "$src/install.py" "$target" "$action" "$tmp" "$client"

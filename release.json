@@ -90,9 +90,9 @@
     "kit/skills/suva-video-quality-check/SKILL.md": "bb275ffe62e328d738e936be29bcd263f4e5c0f025fbd630ca1f0cf52c79eef4",
     "kit/studio.py": "c4770c9cf6f7bf10959b4a0150d62fcfef35502d1e3f7ce9143c1e6337264940",
     "kit/style.css": "7f8e9eac3df4bd64289c919c48103d003f28bc0dad95635a7ea4d378456c7057",
-    "kit/ve.py": "c2fb6c78975122799ed04070b20eb3a56e3037c534ab1b9e2b36f1899b4cf617"
+    "kit/ve.py": "cf538c8ab1f67c420772aa6725dea3ca4874925d61ecdd89cf3102c2f692b409"
   },
-  "installer": "f3bc48270f452a80789a73540dcaa712fd287718232babbe155f30a20296f65b",
+  "installer": "defa25fdb533dfae7d8503ae6cc56e395d33aeaad5b3d03e50b4221964c957bb",
   "legacy": {
     "1.0.0": {
       "GUIDE.md": "304ecb1d802c71a268312a3669820c8819b0bd52e6cb64aedc37a8714635f463",
@@ -141,5 +141,5 @@
     "ve.py"
   ],
   "runtime": "0c267d1edd30",
-  "version": "2.0.0"
+  "version": "2.0.1"
 }

@@ -1,7 +1,10 @@
-param([ValidateSet('install','update')][string]$Action='install')
+param(
+    [ValidateSet('install','update')][string]$Action='install',
+    [ValidateSet('default','private')][string]$Channel='default'
+)
 $ErrorActionPreference = 'Stop'
-$version = '2.0.0'
-$manifestSha = '7ae47002ecd7d1d51b892975dee9662f95b5c644758c2be765a04bbef0091a12'
+$version = '2.0.1'
+$manifestSha = 'f0bdd74ff14fb732fd2dc45ccfb272f7745460defdf565dd7144c9484e0e3065'
 $target = 'win-x64'
 if (-not [Environment]::Is64BitOperatingSystem -or $env:OS -ne 'Windows_NT') {
     throw 'SUVA requires 64-bit Windows. On macOS use install.sh.'
@@ -17,14 +20,34 @@ function Get-SuvaFile($Url, $File) {
 }
 function Test-SuvaFile($File, $Expected) {
     $item = Get-Item -LiteralPath $File -Force
-    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-        (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -ne $Expected) {
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected link' }
+    # Windows PowerShell can inherit a PowerShell 7 module path without Get-FileHash.
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($item.FullName)
+    try {
+        $hash = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-','')
+    } finally {
+        $stream.Dispose()
+        $hasher.Dispose()
+    }
+    if ($hash -ne $Expected) {
         throw "SUVA integrity check failed: $File"
     }
 }
 $null = New-Item -ItemType Directory -Path $tmp
 try {
-    if (-not (Test-Path -LiteralPath (Join-Path $src 'release.json'))) {
+    $client = @()
+    if ($Channel -eq 'private') {
+        $src = $tmp
+        $gh = (Get-Command gh.exe -CommandType Application -ErrorAction Stop).Source
+        $client = @($gh)
+        foreach ($file in @('release.json','install.py')) {
+            $endpoint = "repos/yuyou-dev/suva-video-editor/contents/${file}?ref=v$version"
+            $lines = & $gh api --hostname github.com $endpoint --jq '.content'
+            if ($LASTEXITCODE -ne 0) { throw 'Private GitHub source unavailable' }
+            [IO.File]::WriteAllBytes((Join-Path $src $file), [Convert]::FromBase64String(($lines -join '')))
+        }
+    } elseif (-not (Test-Path -LiteralPath (Join-Path $src 'release.json'))) {
         $src = $tmp
         $base = "https://raw.githubusercontent.com/yuyou-dev/suva-video-editor/v$version"
         foreach ($file in @('release.json', 'install.py')) {
@@ -53,7 +76,7 @@ try {
     }
     $exe = Join-Path $runtime 'python\python.exe'
     Test-SuvaFile $exe $python.binary
-    & $exe -IB -X utf8 $installer $target $Action $tmp
+    & $exe -IB -X utf8 $installer $target $Action $tmp @client
     if ($LASTEXITCODE -ne 0) { throw 'SUVA installation failed. See the preceding diagnostic.' }
 } finally {
     if ($created -and -not (Test-Path -LiteralPath $ready)) {
