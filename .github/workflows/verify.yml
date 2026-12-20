@@ -2,7 +2,7 @@ name: Native install and video tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, stable]
+    branches: [stable]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.ref_name == 'main' && github.event_name == 'push' && '["windows-latest"]' || '["windows-latest","macos-latest","macos-15-intel"]') }}
+        os: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -20,5 +20,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -IB -X utf8 tests/build.py --check
-      - run: python -IB -X utf8 tests/smoke.py
+      - name: Check pinned sources
+        run: python -IB -X utf8 tests/build.py --check
+      - name: Checkout install, rollback and active job protection
+        run: python -IB -X utf8 tests/smoke.py
+      - name: Private stable install and same-version update
+        if: ${{ !cancelled() && github.ref == 'refs/heads/stable' && github.event.repository.private }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -IB -X utf8 tests/smoke.py --private stable
+      - name: Private upgrade from v2.0.1 and downgrade protection
+        if: ${{ !cancelled() && github.ref == 'refs/heads/stable' && github.event.repository.private }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -IB -X utf8 tests/smoke.py --private v2.0.1

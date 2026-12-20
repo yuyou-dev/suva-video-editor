@@ -2,19 +2,19 @@
 
 在 Codex 本地项目里用中文做视频。发素材剪辑，或直接描述想要的图文动效。导演台显示进度、回看片段、按帧批注。成片和工程保存在本机，回到同一项目可以继续修改。
 
-**2.0.0 本地候选版**　尚未公开。下方 GitHub 路径是预定地址，需在仓库归属、授权和实机验收确认后启用。当前试用请让 Codex 从负责人指定的本地源码安装，见 [安装指引](INSTALL.md)。
+**私有测试版**　仅授权测试者可从 [stable](https://github.com/yuyou-dev/suva-video-editor/tree/stable) 安装和更新。当前需要本机 GitHub CLI 已登录有权读取仓库的账号。只有 Codex 登录权限无法读取私有仓库。没有公开下载入口。负责人也可以使用[本地源码](INSTALL.md)。
 
 ## 学员入口
 
 在 Codex 中选择一个可写的本地项目文件夹，把下面这句话发到项目对话里。Mac 和 Windows 用同一句。
 
-> 请从 https://github.com/yuyou-dev/suva-video-editor 按 INSTALL.md 把 SUVA Video Editor 安装到当前项目，自动准备依赖并检查能否使用。
+> 请从 https://github.com/yuyou-dev/suva-video-editor 的 stable 分支按 INSTALL.md 私有仓库流程把 SUVA Video Editor 安装到当前项目，自动准备依赖并检查能否使用。
 
 以后在同一项目里更新只需说
 
 > 请把 SUVA Video Editor 更新到最新稳定版，保留作品、素材、批注和知识库。
 
-已安装的本地试用版从本机原源码目录更新。联网版只在你请求更新时检查稳定版。学员无需下载压缩包、手动操作终端或安装开发工具。
+已安装的本地试用版从本机原源码目录更新。联网版只在你请求更新时检查稳定版。具备上述权限后，学员无需下载压缩包、手动操作终端或安装视频工具。
 
 ## 可以这样用
 

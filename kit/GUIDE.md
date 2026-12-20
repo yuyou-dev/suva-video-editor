@@ -10,18 +10,17 @@ import json, os, subprocess
 from pathlib import Path
 
 home = Path("视频工坊")
-runtime = Path(json.loads((home / "installed.json").read_bytes())["runtime"])
-python = runtime / ("python/python.exe" if os.name == "nt" else "python/bin/python3.12")
-
-
 def ve(*args, recipe=None):
+    runtime = Path(json.loads((home / "installed.json").read_bytes())["runtime"])
+    python = runtime / ("python/python.exe" if os.name == "nt" else "python/bin/python3.12")
     command = [python.resolve(), "-IB", "-X", "utf8", home / "ve.py", *map(str, args)]
-    return json.loads(
-        subprocess.check_output(command, input=json.dumps(recipe).encode() if recipe else b"")
-    )
+    data = json.dumps(recipe).encode() if recipe is not None else b""
+    output = subprocess.check_output(command, input=data)
+    # 更新先输出自检报告，最后一行是安装回执。
+    return json.loads(output.splitlines()[-1] if args[0] == "update" else output)
 ```
 
-只要求更新时先读 status 和 doctor。等正在渲染的任务完成，再执行 `ve update`，读新的 GUIDE.md，复查 doctor、context、status、当前选版和已有成片。若本次还要求打开导演台，用 desk 取新地址。本地试用版的 update 自动沿用安装时的本地源码，联网版从 stable 更新。仅在负责人明确指定新的本地源码目录时才运行 `ve update --from 源码绝对路径`，不要猜测公网来源。若安装或更新失败，检查来源、网络、文件冲突和摘要，保留现场并自行排查，不得擅自删除或覆盖项目文件、改系统权限或改用陌生镜像。不要向用户宣称没有完成的更新已经成功。
+只要求更新时先读 status 和 doctor。等正在渲染的任务完成，再执行 `ve update`，读新的 GUIDE.md，复查 doctor、context、status、当前选版和已有成片。若本次还要求打开导演台，用 desk 取新地址。本地安装沿用原源码目录。联网安装从官方仓库 stable 更新。installed.json 的 source 为 github-private 时使用已获仓库读取权限的 GitHub CLI，权限失效须保留现有版本，不索取令牌或切换来源。仅在负责人明确指定新的本地源码目录时才运行 `ve update --from 源码绝对路径`，不要猜测公网来源。若安装或更新失败，检查来源、网络、文件冲突和摘要，保留现场并自行排查，不得擅自删除或覆盖项目文件、改系统权限或改用陌生镜像。不要向用户宣称没有完成的更新已经成功。
 
 ## 创作和交付
 
@@ -33,7 +32,7 @@ ve begin edit - '简短的改动要求'
 ve begin export '作品名' '导出第二版' 2
 ```
 拿到任务 id，立刻在本对话进度消息中附 [查看工作台](返回的 desk 地址)，不等待点击。服务失败也继续制作，再用 ve desk 恢复。遇到尚未完成的请求用 ve job 任务号 核对归属。只有同一请求的补充、修复才复用原任务。等待或失败任务能用原号重试，失败版号保留。若同名首版没有成功，先恢复该任务，独立新作另取名。
-3. 对用户明确提供的素材用 `ve inspect '路径1' '路径2'`。项目内路径相对于项目根目录，外部可用绝对路径。临时附件先在项目内独立目录按唯一名保留副本，核摘要。检查代表画面（例如使用 用上述 runtime 中的 ffmpeg 传入 -v error -ss 1 -i '素材路径' -frames:v 1 '新的检查图.jpg'），听查或分析声音。看不清时说明，不能猜镜头。只问影响成片的必要问题，缺素材只请学员发来所缺素材。无法继续时用 `ve fail 任务号 '具体原因'`，不能把失败挂成制作中。
+3. 对用户明确提供的素材用 `ve inspect '路径1' '路径2'`。项目内路径相对于项目根目录，外部可用绝对路径。临时附件先在项目内独立目录按唯一名保留副本，核摘要。检查代表画面（例如用上述 runtime 中的 ffmpeg 传入 -v error -ss 1 -i '素材路径' -frames:v 1 '新的检查图.jpg'），听查或分析声音。看不清时说明，不能猜镜头。只问影响成片的必要问题，缺素材只请学员发来所缺素材。无法继续时用 `ve fail 任务号 '具体原因'`，不能把失败挂成制作中。
 4. 修改前用 `ve show` 或 `ve show '作品名' 2` 取得确切来源的完整 JSON。结合 ve job 原任务号 的 sources 核对原片摘要。只改要求部分，检查总时长、后续字幕和图层时间，若延长和固定总长冲突说明如何协调。源素材不够可用 hold 做定格尾帧并说明，若与需求冲突则询问。不要改旧目录。用代码生成完整新 JSON，通过标准输入交给 `ve run 任务号`，例如用 Python subprocess.run 参数数组加 input=json.dumps(recipe),text=True。导出只运行 `ve run 任务号`（标准输入为空），复用已渲染的全质量 MP4 和字幕、校验摘要并重新完整解码。预览缺失会从工程重新渲染并核对素材摘要。重试可输入修正后的完整 JSON。等待进程结束，中断后用 status 确认、排查并重试。
 5. 核对返回的作品、版本、时长、音轨、目录，实际查看 check.jpg，有字幕核对 captions.srt，必要时多抽帧或检查声音。有问题继续改版。在发起任务的同一轮用 Markdown 内嵌本地 MP4 并附可点的绝对文件路径、文件夹和工作台链接，空格转 %20，给出实际生成的字幕、改动和总时长。修改时附旧版链接。不要把解码成功说成学员已观看。
 

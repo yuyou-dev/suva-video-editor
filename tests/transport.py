@@ -38,7 +38,7 @@ if sys.argv[1] != "--child":
         [
             "git",
             "archive",
-            "--prefix=suva-video-editor-2.0.0/",
+            "--prefix=suva-video-editor-" + (root / "VERSION").read_text().strip() + "/",
             "--format=tar.gz",
             "-o",
             archive,

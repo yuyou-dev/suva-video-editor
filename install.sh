@@ -10,8 +10,8 @@ esac
 PATH=/usr/bin:/bin
 export PATH
 umask 077
-version=2.0.1
-manifest_sha=1102b60e2af0208d024d3160ccbe9b03a55a754aa124d6bace8d7ba8d7b5ab11
+version=2.0.2
+manifest_sha=895d0005239a7b9af787428bb62afec824e3999f328f62466945ecb774ad6cc0
 action=${1:-install}
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64) target=mac-arm64 ;;

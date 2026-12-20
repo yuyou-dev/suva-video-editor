@@ -16,6 +16,9 @@ current = Path(sys.argv[1]).resolve()
 runtime = next(current.glob(".suva-mac-*"))
 fixtures = [Path(d).resolve() for d in sys.argv[2:]]
 report = []
+version = (root / "VERSION").read_text().strip()
+major, minor, patch = version.split(".")
+next_version = f"{major}.{minor}.{int(patch) + 1}"
 
 
 def sha(p):
@@ -71,7 +74,7 @@ for src in fixtures + [current]:
         assert name.read_bytes() == b"original" and guide.read_bytes() == original
         name.unlink()
         update()
-        assert (home / "VERSION").read_text() == "2.0.0"
+        assert (home / "VERSION").read_text() == version
         backup = next(project.glob(".suva-backup-" + old + "-*"))
         assert (backup / "视频工坊/VERSION").read_text() == old
         assert (backup / "AGENTS.md").read_bytes() == original
@@ -91,7 +94,7 @@ for src in fixtures + [current]:
         ):
             shutil.copyfile(root / name, source / name)
         shutil.copytree(root / "kit", source / "kit")
-        (source / "VERSION").write_text("2.0.1")
+        (source / "VERSION").write_text(next_version)
 
         def seal(source=source):
             subprocess.run([sys.executable, "-IB", root / "tests/build.py"], cwd=source, check=True)
@@ -122,10 +125,10 @@ for src in fixtures + [current]:
         with sqlite3.connect(home / "studio.sqlite") as db:
             db.execute("UPDATE jobs SET status='done' WHERE id=1")
         assert (home / "VERSION").read_text() == old
-        assert ve("update", "--from", source)["version"] == "2.0.1"
-        assert ve("doctor")["version"] == "2.0.1" and "## 新版 SUVA" in guide.read_text()
+        assert ve("update", "--from", source)["version"] == next_version
+        assert ve("doctor")["version"] == next_version and "## 新版 SUVA" in guide.read_text()
         update(root, False)
-        assert (home / "VERSION").read_text() == "2.0.1"
+        assert (home / "VERSION").read_text() == next_version
     update(source if old.startswith("2.") else root)
     after = ve("status")
     assert before["current"] == after["current"] and before["works"] == after["works"]

@@ -78,6 +78,26 @@ def update(local=None):
             if WIN
             else ["/bin/sh"]
         )
+        if WIN:
+            # A new Windows client can have every scope undefined. Only in that
+            # case request RemoteSigned for this child. Honor configured policies.
+            probe = subprocess.run(
+                [
+                    *command[:-1],
+                    "-Command",
+                    (
+                        "$p = @(Get-ExecutionPolicy -List -ErrorAction Stop); "
+                        "if ($p.Count -gt 0 -and !($p | Where-Object ExecutionPolicy -ne Undefined)) "
+                        "{ 'default' }"
+                    ),
+                ],
+                cwd=HOME.parent,
+                check=False,
+                capture_output=True,
+                timeout=30,
+            )
+            if probe.returncode == 0 and probe.stdout.strip() == b"default":
+                command[-1:-1] = ["-ExecutionPolicy", "RemoteSigned"]
         channel = ["private"] if private else []
         subprocess.run([*command, script, "update", *channel], cwd=HOME.parent, check=True)
 
