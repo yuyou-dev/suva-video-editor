@@ -67,7 +67,7 @@
     "THIRD_PARTY.md": "092d709e208adcf8173a99cd270c269446fbe8347ec4d439aee9334c7e0e7e0a",
     "kit/ENTRY.md": "17383a378a8bfa527a53e42833c1f0cb6b98fffb6c93f1e119f7bcc42f2ac226",
     "kit/GUIDE.md": "4c2da30b25b633c7ccd1c6cd74800cf509e30b534afa170e30cd1000499607ec",
-    "kit/README.md": "067b243d568bb6713dd2e019966c255f27ca2add612463dce3751797645a141c",
+    "kit/README.md": "d2eb714d4fafcce4b334f16c41f6919301587ad33d7d58cf1bac0f1638e997b6",
     "kit/app.js": "f8f8f9bf3a95696cc5e38bbf461c5b80e927ecec1f8593034b75edcbc2a3f4dd",
     "kit/desk.py": "76524455d5c27df8a6d87a87082683eb1db668d6664f806ea7e53a9b1be00aa8",
     "kit/director.py": "47a90d2c28667c4d2ad19aaae9759b25d59920916b486200ac219a3575bfeda5",
@@ -141,5 +141,5 @@
     "ve.py"
   ],
   "runtime": "0c267d1edd30",
-  "version": "2.1.0"
+  "version": "2.1.1"
 }

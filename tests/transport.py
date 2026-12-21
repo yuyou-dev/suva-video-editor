@@ -33,6 +33,9 @@ if sys.argv[1] != "--child":
     project.mkdir()
     shutil.copytree(cache, project / cache.name, symlinks=True)
     tree = subprocess.check_output(["git", "write-tree"], text=True).strip()
+    # export-ignore affects archives only. Check the actual index tree too.
+    paths = subprocess.check_output(["git", "ls-tree", "-rz", "--name-only", tree]).split(b"\0")
+    assert not any(p.startswith((b"local/", b"output/", b".test/", b".history/")) for p in paths)
     archive = area / "repo.tar.gz"
     subprocess.run(
         [
@@ -49,7 +52,10 @@ if sys.argv[1] != "--child":
     with tarfile.open(archive) as t:
         names = [m.name.split("/", 1)[-1] for m in t if m.isfile()]
         assert not any(
-            p.startswith((".test/", ".history/", "dist/", "视频工坊/", ".agents/")) for p in names
+            p.startswith(
+                (".test/", ".history/", "local/", "output/", "dist/", "视频工坊/", ".agents/")
+            )
+            for p in names
         )
         assert all(
             p.endswith(

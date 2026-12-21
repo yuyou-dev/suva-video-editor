@@ -2,8 +2,8 @@ param(
     [ValidateSet('install','update')][string]$Action='install'
 )
 $ErrorActionPreference = 'Stop'
-$version = '2.1.0'
-$manifestSha = '203606e4c02094bb1b64d4e8fd66343c260c9407ca06e2f7c313a36443fef430'
+$version = '2.1.1'
+$manifestSha = 'b07cf5aea964ba4a718ccb9a92a835508d07c6bd62f5dbcb7f2ab710f0d5c7c5'
 $target = 'win-x64'
 if (-not [Environment]::Is64BitOperatingSystem -or $env:OS -ne 'Windows_NT') {
     throw 'SUVA requires 64-bit Windows. On macOS use install.sh.'

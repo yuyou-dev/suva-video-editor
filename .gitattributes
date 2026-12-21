@@ -1,1 +1,4 @@
 * text=auto eol=lf
+/local/ export-ignore
+/output/ export-ignore
+/.test/ export-ignore
