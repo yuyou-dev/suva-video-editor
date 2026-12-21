@@ -216,7 +216,10 @@ def transcode(args, images, total, phase, stage):
         check(not proc.returncode, "编码失败 " + log.read().decode(errors="replace")[-440:])
         if errors:
             raise RuntimeError("进度记录异常") from errors[0]
-        check(counts and counts[-1] == total, "输出帧数不符")
+        check(
+            counts and counts[-1] == total,
+            f"输出帧数不符，期望 {total} 帧，实际 {counts[-1] if counts else 0} 帧",
+        )
 
 
 def source(file):
@@ -224,7 +227,7 @@ def source(file):
     return (HOME.parent / p).resolve()
 
 
-def render(r, stage, phase):
+def render(r, stage, phase, staged=None):
     phase("核对素材与时间线", 4)
     w, h, total = timing(r)
     subtitles(r, stage, total / FPS)
@@ -233,13 +236,16 @@ def render(r, stage, phase):
     sources = {}
 
     def add(file):
-        path = source(file)
+        path = staged[file] if staged and file in staged else source(file)
         if path not in sources:
             sources[path] = dict(**probe(path), sha256=sha(path))
+            if staged and file in staged:
+                sources[path]["file"] = str(HOME.parent / file)
         return path, sources[path]
 
     clips = r.get("clips", [])
     has_audio = False
+    clip_sounds = []
     for i, c in enumerate(clips):
         p, m = add(c["file"])
         m.setdefault("clip_indices", []).append(i)
@@ -276,14 +282,22 @@ def render(r, stage, phase):
             sound = f"[{i}:a:0]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,volume={gain},apad"
         else:
             sound = "anullsrc=r=48000:cl=stereo"
-        graph.append(f"{sound},atrim=end_sample={span * 1600},asetpts=N/SR/TB[a{i}]")
-    if clips:
+        clip_sounds.append(f"{sound},atrim=end_sample={span * 1600},asetpts=N/SR/TB[a{i}]")
+    if clips and has_audio:
+        graph.extend(clip_sounds)
         graph.append(
             "".join(f"[v{i}][a{i}]" for i in range(len(clips)))
-            + f"concat=n={len(clips)}:v=1:a=1[base][sound]"
+            + f"concat=n={len(clips)}:v=1:a=1[concatv][sound]"
         )
-        if not has_audio:
-            graph.append("[sound]anullsink")
+    elif clips:
+        graph.append(
+            "".join(f"[v{i}]" for i in range(len(clips)))
+            + f"concat=n={len(clips)}:v=1:a=0[concatv]"
+        )
+    if clips:
+        # concat rounds segment durations to microseconds. Restore frame indices before
+        # overlay so a few microseconds of drift can't drop the final graphic and frame.
+        graph.append("[concatv]settb=1/30,setpts=N[base]")
     idx = len(clips)
     images = None
     if not clips or r.get("layers"):

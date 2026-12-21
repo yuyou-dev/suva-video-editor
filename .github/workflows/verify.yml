@@ -1,6 +1,11 @@
 name: Anonymous install and video tests
 on:
   workflow_dispatch:
+    inputs:
+      label:
+        description: Optional short text for a full-resolution render check
+        required: false
+        type: string
   push:
     branches: [stable]
 permissions: {}
@@ -75,15 +80,29 @@ jobs:
           "$py" --version
           "$py" -IB -X utf8 tests/build.py --check
           echo "DRIVER=$py" >> "$GITHUB_ENV"
+      - name: Full render on fresh install and on upgrade from prior stable
+        if: github.event_name == 'workflow_dispatch' && inputs.label != ''
+        shell: bash
+        run: |
+          "$DRIVER" -IB -X utf8 tests/smoke.py --public stable --full
+          "$DRIVER" -IB -X utf8 tests/smoke.py --public v2.1.1 --full
       - name: Fresh project from public instructions and same-version update
+        if: github.event_name == 'push' || inputs.label == ''
         shell: bash
         run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public stable'
+      - name: Upgrade the previous stable release and keep existing projects
+        if: github.event_name == 'push' || inputs.label == ''
+        shell: bash
+        run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public v2.1.1'
       - name: Anonymous v2.0.2 to stable upgrade and downgrade protection
+        if: github.event_name == 'push' || inputs.label == ''
         shell: bash
         run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public v2.0.2'
       - name: Migrate an old private source receipt without signing in
+        if: github.event_name == 'push' || inputs.label == ''
         shell: bash
         run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public migrate'
       - name: Rollback and active job protection with isolated fixtures
+        if: github.event_name == 'push' || inputs.label == ''
         shell: bash
         run: '"$DRIVER" -IB -X utf8 tests/smoke.py'

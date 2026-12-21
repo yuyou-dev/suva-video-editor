@@ -110,7 +110,8 @@ def selected(db, name=None):
 def choose(db, name, v):
     version(db, name, v)
     db.execute(
-        "UPDATE works SET selected=?, touched=? WHERE name=?", (int(v), time.time_ns(), name)
+        "UPDATE works SET selected=?, touched=? WHERE name=?",
+        (int(v), time.time_ns(), name),
     )
 
 
@@ -161,7 +162,10 @@ def asset(i, name):
         "未知文件",
     )
     p = output(i) / name
-    require(p.is_file() and not p.is_symlink() and p.stat().st_nlink == 1, "产物缺失或路径异常")
+    require(
+        p.is_file() and not p.is_symlink() and p.stat().st_nlink == 1,
+        "产物缺失或路径异常",
+    )
     return p
 
 
@@ -195,6 +199,9 @@ def snapshot(public=False):
                     j["error"] = "视频文件缺失，在对话中说“重新导出这个版本”可从工程恢复。"
                 j["seconds"] = result["seconds"]
                 j["size"] = result["size"]
+                for key in ("models", "score"):
+                    if key in result:
+                        j[key] = result[key]
                 if not public:
                     j["dir"] = str(HOME / f"任务-{j['id']:04d}")
         from director import note_rows
@@ -222,7 +229,15 @@ def run(i):
         recover(db)
         j = job(db, i)
         require(j["status"] in ("waiting", "failed"), "任务已完成或正在执行")
-        update(db, i, status="running", pid=os.getpid(), stage="准备工程", error=None, progress=1)
+        update(
+            db,
+            i,
+            status="running",
+            pid=os.getpid(),
+            stage="准备工程",
+            error=None,
+            progress=1,
+        )
 
     def phase(stage, pct):
         with database() as db:
@@ -254,7 +269,10 @@ def run(i):
                             path = asset(source["id"], n)
                             target = stage / ("export.mp4" if n.endswith("mp4") else n)
                             shutil.copyfile(path, target)
-                            require(media.sha(target) == original["hashes"][n], "来源文件已变化")
+                            require(
+                                media.sha(target) == original["hashes"][n],
+                                "来源文件已变化",
+                            )
                 except (ValueError, FileNotFoundError):
                     phase("从工程恢复", 5)
                     meta = media.render(recipe, stage, phase)
@@ -263,6 +281,20 @@ def run(i):
                         "原片与工程摘要不同，已停止恢复",
                     )
                     (stage / "preview.mp4").replace(stage / "export.mp4")
+            elif "product" in recipe or "score" in recipe:
+                import creation
+
+                creation.plan(recipe)
+                staged = creation.generate(recipe, stage, folder, phase)
+                start = 72 if "product" in recipe else 12
+
+                def assemble(label, pct):
+                    phase(
+                        "剪辑与混音" if label == "正在渲染" else label,
+                        start + int((90 - start) * pct / 90),
+                    )
+
+                meta = media.render(recipe, stage, assemble, staged)
             else:
                 meta = media.render(recipe, stage, phase)
             (stage / "timeline.json").write_text(json.dumps(recipe, ensure_ascii=False, indent=2))
@@ -277,6 +309,14 @@ def run(i):
                 ],
             )
             result["hashes"] = {n: media.sha(stage / n) for n in result["files"]}
+            if (stage / "创作").is_dir():
+                result["generated"] = {
+                    f.name: media.sha(f) for f in sorted((stage / "创作").iterdir())
+                }
+            if "product" in recipe:
+                result["models"] = len(recipe["product"]["rings"])
+            if recipe.get("score"):
+                result["score"] = recipe["score"]
             require(not os.path.lexists(folder), "任务目录出现冲突，保留原件")
             stage.rename(folder)
         with database() as db:
@@ -287,6 +327,7 @@ def run(i):
                 pid=None,
                 stage="已导出" if exporting else "已完成",
                 progress=100,
+                recipe=dump(recipe),
                 result=dump(result),
             )
             if not exporting:
@@ -328,6 +369,7 @@ def main():
     try:
         cmd, *args = sys.argv[1:]
         if cmd in ("doctor", "check-code"):
+            import creation
             import desk as server
 
             require(callable(server.launch), "工作台模块缺失")
@@ -347,7 +389,10 @@ def main():
                     not path.is_symlink() and media.sha(path) == expected,
                     "项目技能校验失败 " + skill,
                 )
-            require(receipt["entry"].encode() in (root / "AGENTS.md").read_bytes(), "缺少项目入口")
+            require(
+                receipt["entry"].encode() in (root / "AGENTS.md").read_bytes(),
+                "缺少项目入口",
+            )
             for name, h in json.loads((RUNTIME / ".ready").read_bytes()).items():
                 path = RUNTIME / name
                 require(
@@ -357,6 +402,12 @@ def main():
             require(media.sha(media.FF) == receipt["engine"], "FFmpeg 校验失败")
             for bold in (False, True):
                 require(media.font(48, bold).getmask("中文").getbbox(), "中文字体加载失败")
+            check_plan = creation.plan({"product": {}, "duration": 3})
+            require(media.timing(check_plan)[2] == 90, "三维镜头规划异常")
+            require(
+                creation.rings.model(check_plan["product"]["rings"][0])[0][1].size,
+                "建模异常",
+            )
             context = project_context()
             require(
                 len(context["playbooks"]) >= 4
@@ -366,13 +417,21 @@ def main():
             )
             initialize()
             with database() as db:
-                require(db.execute("PRAGMA quick_check").fetchone()[0] == "ok", "工程记录检查失败")
+                require(
+                    db.execute("PRAGMA quick_check").fetchone()[0] == "ok",
+                    "工程记录检查失败",
+                )
             print(
                 dump(
                     {
                         "version": receipt["version"],
                         "program": len(receipt["program"]),
                         "engine": "FFmpeg 7.1",
+                        "creation": {
+                            "renderer": "CPU",
+                            "models": list(creation.rings.STYLES),
+                            "scores": list(creation.score.TEMPOS),
+                        },
                         "skills": sorted(receipt["skills"]),
                         "platform": receipt["target"],
                         "knowledge": True,
@@ -396,6 +455,10 @@ def main():
             out = desk()
         elif cmd == "status":
             out = snapshot()
+        elif cmd == "plan":
+            import creation
+
+            out = creation.plan(json.load(sys.stdin))
         elif cmd == "run":
             out = run(int(args[0]))
         elif cmd == "inspect":

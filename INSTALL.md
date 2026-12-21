@@ -46,7 +46,7 @@ Remove-Item -LiteralPath $stage
 
 ## 验收后再回复
 
-确认退出码为 0，确认公开安装的 source 为 github-stable，安装器的 doctor 报告含 5 个技能、4 份手册、数据库 ok、正确平台和版本。立即读当前项目的 `视频工坊/GUIDE.md`。Mac 以 `sh 视频工坊/ve`、Windows 以 `& ".\视频工坊\ve.cmd"` 为前缀，分别运行 doctor、status、context。核对根 AGENTS.md 指向本项目指南，已有素材和任务保持不变。当前对话直接遵循指南，无需等待宿主重新扫描技能。
+确认退出码为 0，确认公开安装的 source 为 github-stable，安装器的 doctor 报告含 8 个技能、4 份手册、数据库 ok、正确平台和版本。立即读当前项目的 `视频工坊/GUIDE.md`。Mac 以 `sh 视频工坊/ve`、Windows 以 `& ".\视频工坊\ve.cmd"` 为前缀，分别运行 doctor、status、context。核对根 AGENTS.md 指向本项目指南，已有素材和任务保持不变。当前对话直接遵循指南，无需等待宿主重新扫描技能。
 
 成功后说明安装位置、自检结果和下一步，在当前对话中按需求给出简短的使用示例。同时有创作需求时立即登记并执行，完成后在当前对话交付。询问上一版时以项目记录为准。
 

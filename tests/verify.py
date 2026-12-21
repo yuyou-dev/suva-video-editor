@@ -188,7 +188,7 @@ assert not ve("status")["jobs"]
 assert ve("status")["current"] is None
 log("installer", sha(project / dep.name / "ffmpeg"))
 doctor = ve("doctor")
-assert doctor["knowledge"] and doctor["database"] == "ok" and len(doctor["skills"]) == 5
+assert doctor["knowledge"] and doctor["database"] == "ok" and len(doctor["skills"]) == 8
 log("doctor", doctor)
 skill = project / ".agents/skills/suva-video-director/SKILL.md"
 assert (

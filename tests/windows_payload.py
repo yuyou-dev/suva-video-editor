@@ -46,7 +46,7 @@ with tarfile.open(cached / "win-x64.tar.gz") as t:
         "vcruntime140.dll",
     ):
         pe(t.extractfile("python/" + name).read())
-for name in ("pillow", "ffmpeg"):
+for name in ("pillow", "ffmpeg", "numpy"):
     pkg = cached / ("win-x64-" + name + ".whl")
     check(pkg, config[name]["sha256"])
     with zipfile.ZipFile(pkg) as w:
@@ -55,6 +55,12 @@ for name in ("pillow", "ffmpeg"):
             b = w.read(config[name]["member"])
             assert digest(b) == config[name]["binary"]
             pe(b)
+        elif name == "numpy":
+            modules = [entry for entry in w.namelist() if entry.endswith((".pyd", ".dll"))]
+            assert any("_multiarray_umath" in n for n in modules)
+            assert any("openblas" in n.lower() for n in modules)
+            for entry in modules:
+                pe(w.read(entry))
         else:
             for module in ("_imaging.", "_imagingft."):
                 pe(
@@ -113,7 +119,7 @@ assert b"integrity check failed" in run(False)
 check(exe, config["python"]["binary"])
 result = {
     "release": digest((root / "release.json").read_bytes()),
-    "pe_x64": ["CPython", "sqlite", "Pillow", "FreeType", "FFmpeg"],
+    "pe_x64": ["CPython", "sqlite", "Pillow", "FreeType", "NumPy", "FFmpeg"],
     "host": "macOS PowerShell Core",
     "parse": True,
     "adapted_bootstrap_download": True,

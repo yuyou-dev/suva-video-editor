@@ -27,6 +27,14 @@ def review(j):
     for index, c in enumerate(r.get("clips", [])):
         end = offset + clip_length(c)
         name = Path(c["file"]).name
+        if "product" in r and c.get("view"):
+            view = c["view"]
+            label = r["product"]["rings"][view["ring"]]["label"]
+            name = {
+                "spin": label + " · 环绕",
+                "detail": label + " · 微距",
+                "group": "组合展示" if len(r["product"]["rings"]) > 1 else "全貌",
+            }[view["kind"]]
         shot = item(name, offset, end)
         shot.update(start=c.get("start", 0), fit=c.get("fit", "contain"), hold=c.get("hold", 0))
         clips.append(shot)
@@ -76,7 +84,10 @@ def review(j):
     )
     track("sound", "原声", sounds)
     if r.get("music"):
-        track("music", "配乐", [item(Path(r["music"]["file"]).name, 0, duration)])
+        label = Path(r["music"]["file"]).name
+        if r.get("score"):
+            label = f"原创 · {r['score']['bpm']} BPM"
+        track("music", "配乐", [item(label, 0, duration)])
     for i, e in enumerate(r.get("effects", []), 1):
         at = frames(e["at"])
         track(
@@ -117,7 +128,10 @@ def annotate(note_id, data):
                 (note["status"], status) in [("done", "open"), ("open", "withdrawn")],
                 "批注已变化，请刷新",
             )
-            db.execute("UPDATE notes SET status=?,reply=NULL WHERE id=?", (status, int(note_id)))
+            db.execute(
+                "UPDATE notes SET status=?,reply=NULL WHERE id=?",
+                (status, int(note_id)),
+            )
         else:
             frame, kind, text = data.get("frame"), data.get("kind"), data.get("text")
             require(type(data.get("task")) is int, "缺少任务")

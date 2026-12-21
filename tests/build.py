@@ -21,6 +21,10 @@ program = [
     "GUIDE.md",
     "README.md",
     "app.js",
+    "creation.py",
+    "rings.py",
+    "turntable.py",
+    "score.py",
     "desk.py",
     "director.py",
     "index.html",
@@ -39,6 +43,9 @@ names += ["kit/docs/playbooks/" + n + ".md" for n in ("course", "footage-cut", "
 names += [
     "kit/skills/suva-" + n + "/SKILL.md"
     for n in (
+        "ring-modeling",
+        "product-animation",
+        "original-score",
         "video-director",
         "footage-editing",
         "motion-design",

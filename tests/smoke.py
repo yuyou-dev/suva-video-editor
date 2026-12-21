@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import wave
 from pathlib import Path
 
 root = Path.cwd()
@@ -157,6 +158,7 @@ def documented_install():
 
 
 def run_update(migrate=False):
+    global python, ff
     result = (
         documented_install()
         if migrate
@@ -166,6 +168,8 @@ def run_update(migrate=False):
     loaded = json.loads((home / "installed.json").read_bytes())
     assert loaded["version"] == current
     assert loaded["source"] == ("github-stable" if public else str(root))
+    # The new release can point to a different runtime even in an existing project.
+    python, ff = binaries(loaded)
     for name, expected in manifest["files"].items():
         if name.startswith("kit/docs/") or name == "kit/ENTRY.md":
             continue
@@ -177,13 +181,120 @@ def run_update(migrate=False):
     return result
 
 
+def binaries(receipt):
+    runtime = project / receipt["runtime"]
+    return (
+        runtime / ("python/python.exe" if win else "python/bin/python3.12"),
+        runtime / ("ffmpeg.exe" if win else "ffmpeg"),
+    )
+
+
+def finish(record):
+    (area / "native.json").write_text(json.dumps(record, indent=2), encoding="utf8")
+    print(json.dumps(record), flush=True)
+    # Invalidate only this disposable project's server.
+    version = home / "VERSION"
+    saved = version.read_bytes()
+    version.write_bytes(b"test-complete")
+    try:
+        time.sleep(3.5)
+        try:
+            get(url + "ping")
+        except OSError:
+            pass
+        else:
+            raise AssertionError("test server should have exited")
+    finally:
+        version.write_bytes(saved)
+
+
+def check_full(label):
+    # No source media, project files or sample timelines. Only a short text label.
+    assert not any((home / "素材").iterdir())
+    assert ve("doctor")["version"] == current and len(ve("doctor")["skills"]) == 8
+    assert ve("context")["playbooks"]
+    job = ve("begin", "new", label, "生成测试")
+    desk = job["desk"]
+    assert json.loads(get(desk + "state"))["jobs"][0]["status"] == "waiting"
+    start = time.monotonic()
+    result = ve("run", job["id"], recipe={"product": {"title": label}})
+    folder = Path(result["dir"])
+    assert result["frames"] == 300 and result["size"] == [720, 1280]
+    assert result["models"] == 3 and result["score"]["style"] == "pulse"
+    assert "aac" in result["audio"] and "stereo" in result["audio"]
+    assert len(result["generated"]) == 14
+    assets = folder / "创作"
+    assert all(Path(s["file"]).parent == assets for s in result["sources"])
+    assert all(sha(assets / n) == h for n, h in result["generated"].items())
+    with wave.open(str(assets / "score.wav")) as song:
+        assert (song.getnchannels(), song.getframerate(), song.getnframes()) == (
+            2,
+            48000,
+            480000,
+        )
+        assert any(song.readframes(song.getnframes()))
+    saved = ve("show", label, 1)
+    assert saved["product"]["title"] == label
+    assert len(saved["clips"]) == 9
+    assert {c["view"]["kind"] for c in saved["clips"]} == {"detail", "spin", "group"}
+    tracks = json.loads(get(desk + "review/" + str(job["id"])))["tracks"]
+    assert len(tracks[0]["items"]) == 9 and any(t["id"] == "music" for t in tracks)
+    events = [e[1] for e in ve("job", job["id"])["events"]]
+    assert all(
+        s in events for s in ["构建三维模型", "三维渲染 9/9", "合成原创配乐", "剪辑与混音"]
+    )
+    export = ve("run", ve("begin", "export", label, "导出", 1)["id"])
+    movie = Path(export["dir"]) / "export.mp4"
+    assert export["frames"] == 300 and export["audio"]
+    assert sha(movie) == sha(folder / "preview.mp4") == export["hashes"]["export.mp4"]
+    assert get(desk + str(export["id"]) + "/export.mp4") == movie.read_bytes()
+    srt = movie.with_name("captions.srt")
+    assert label in srt.read_text(encoding="utf8") and sha(srt) == sha(folder / srt.name)
+    pcm = call([ff, "-v", "error", "-xerror", "-i", movie, "-vn", "-f", "s16le", "-"])
+    assert len(pcm) >= 480000 * 4 and any(pcm)
+    elapsed = round(time.monotonic() - start, 2)
+    snapshot = ve("status")
+    assert all(j["status"] == "done" for j in snapshot["jobs"])
+    assert run_update()["previous"] == current
+    assert ve("status") == snapshot and ve("show", label, 1) == saved
+    assert sha(movie) == export["hashes"]["export.mp4"]
+    assert all(sha(assets / n) == h for n, h in result["generated"].items())
+    return desk, {
+        "source": ref,
+        "initial": doctor["version"],
+        "release": sha(root / "release.json"),
+        "platform": platform.platform(),
+        "target": ve("doctor")["platform"],
+        "label_sha256": hashlib.sha256(label.encode()).hexdigest(),
+        "frames": result["frames"],
+        "size": result["size"],
+        "models": result["models"],
+        "shots": len(saved["clips"]),
+        "music": result["score"]["style"],
+        "audio": result["audio"],
+        "srt": sha(srt),
+        "export": sha(movie),
+        "elapsed_seconds": elapsed,
+        "updated": True,
+        "channel": json.loads((home / "installed.json").read_bytes())["source"],
+        "github_cli": shutil.which("gh"),
+        "token_present": any(key.endswith("TOKEN") for key in os.environ),
+    }
+
+
 manifest = json.loads((root / "release.json").read_bytes())
 current = manifest["version"]
 public = "--public" in sys.argv
 ref = sys.argv[sys.argv.index("--public") + 1] if public else "checkout"
-assert ref in ("stable", "v2.0.2", "migrate", "checkout")
+assert ref in ("stable", "v2.0.2", "v2.1.1", "migrate", "checkout")
 migrate = ref == "migrate"
 upgrade = migrate or ref.startswith("v")
+full = "--full" in sys.argv
+label = os.environ.get("SUVA_TEST_LABEL", "测试")
+if full and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+    inputs = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes()).get("inputs") or {}
+    label = inputs.get("label") or label
+assert 1 <= len(label) <= 10 and label.isalnum()
 isolate()
 if public:
     assert "--cache" not in sys.argv
@@ -202,14 +313,15 @@ if ref == "stable":
 else:
     call([*bootstrap, "install"])
 receipt = json.loads((home / "installed.json").read_bytes())
-runtime = project / receipt["runtime"]
-python = runtime / ("python/python.exe" if win else "python/bin/python3.12")
-ff = runtime / ("ffmpeg.exe" if win else "ffmpeg")
-assert guide.read_bytes() == prefix + (root / "kit/ENTRY.md").read_bytes()
+python, ff = binaries(receipt)
+assert guide.read_bytes() == prefix + (
+    receipt["entry"].encode() if upgrade else (root / "kit/ENTRY.md").read_bytes()
+)
 doctor = ve("doctor")
-assert doctor["version"] == ("2.0.2" if upgrade else current)
+expected_initial = "2.0.2" if migrate else ref[1:] if upgrade else current
+assert doctor["version"] == expected_initial
 assert receipt["source"] == ("github-stable" if public else str(root))
-assert len(doctor["skills"]) == 5 and doctor["database"] == "ok"
+assert len(doctor["skills"]) == (5 if upgrade else 8) and doctor["database"] == "ok"
 assert len(doctor["playbooks"]) == 4 and doctor["knowledge"]
 assert doctor["platform"] == (
     "win-x64"
@@ -225,12 +337,24 @@ wrapper = (
     else ["sh", "视频工坊/ve", "status"]
 )
 assert json.loads(call(wrapper))["jobs"] == []
+if full:
+    if upgrade:
+        before = render(
+            ve("begin", "new", "旧版", "兼容性"), {"duration": 2, "size": [160, 90]}
+        )
+        digest = sha(before)
+        assert run_update()["previous"] == doctor["version"]
+        assert sha(before) == digest
+    url, record = check_full(label)
+    finish(record)
+    sys.exit(0)
 task = ve("begin", "new", "周末 • 春日", "做一段动画，再改成实拍")
 url = task["desk"]
 assert url and "SUVA Video Editor" in get(url).decode()
 assert json.loads(get(url + "state"))["jobs"][0]["status"] == "waiting"
 movie = render(
-    task, {"duration": 2, "size": [480, 270], "layers": [{"text": "春日", "x": [0.3, 0.7]}]}
+    task,
+    {"duration": 2, "size": [480, 270], "layers": [{"text": "春日", "x": [0.3, 0.7]}]},
 )
 old = sha(movie)
 kb = home / "docs/knowledge/taste.md"
@@ -305,7 +429,9 @@ if not public:
         with (fixture / "kit/desk.py").open("ab") as script_file:
             script_file.write(b'\nraise RuntimeError("rollback-test")\n')
         subprocess.run(
-            [sys.executable, "-IB", "-X", "utf8", root / "tests/build.py"], cwd=fixture, check=True
+            [sys.executable, "-IB", "-X", "utf8", root / "tests/build.py"],
+            cwd=fixture,
+            check=True,
         )
         saved = sha(home / "desk.py")
         assert b"rollback-test" in ve("update", "--from", fixture, ok=False)
@@ -370,7 +496,7 @@ assert "本地程序有改动".encode() in ve("update", ok=False)
 assert tamper.read_bytes() == saved + b"changed" and sha(export) == sha(edited)
 tamper.write_bytes(saved)
 after = ve("doctor")
-assert after["version"] == current and len(after["skills"]) == 5
+assert after["version"] == current and len(after["skills"]) == 8
 assert not list(project.glob(".suva-setup.*")) and not list(project.glob(".suva-update.*"))
 assert shutil.which("gh") is None and not Path(os.environ["GH_CONFIG_DIR"]).exists()
 assert json.loads(get(url + "state"))["current"]["selected"] == 2
@@ -379,7 +505,92 @@ assert (export.parent / "captions.srt").read_bytes() == (
     edited.parent / "captions.srt"
 ).read_bytes()
 assert "春日" in (export.parent / "captions.srt").read_text(encoding="utf8")
+# Exercise the installed project interpreter, not the development machine's packages.
+assert {"suva-ring-modeling", "suva-product-animation", "suva-original-score"} <= set(
+    after["skills"]
+)
+assert after["creation"]["renderer"] == "CPU"
+assert {"pulse", "air", "velvet"} == set(after["creation"]["scores"])
+test = ve("begin", "new", "指圈测试", "验证无素材创作")
+assert "金属".encode() in ve(
+    "run", test["id"], recipe={"product": {"rings": [{"metal": "other"}]}}, ok=False
+)
+assert ve("job", test["id"])["status"] == "failed"
+auto = ve("plan", recipe={"product": {}})
+assert len(auto["clips"]) == 9 and sum(c["duration"] for c in auto["clips"]) == 10
+assert auto["clips"][3]["view"]["kind"] == "detail"
+sample = {"size": [180, 320], "duration": 2, "product": {"samples": 1, "opening": "single"}}
+product = ve("run", test["id"], recipe=sample)
+assert product["frames"] == 60 and product["models"] == 3 and product["audio"]
+earlier = Path(product["dir"])
+assert len(product["generated"]) == 14
+for name, digest in product["generated"].items():
+    assert sha(earlier / "创作" / name) == digest
+for part in product["sources"]:
+    assert sha(Path(part["file"])) == part["sha256"]
+original_recipe = ve("show", test["work"], 1)
+assert all(not Path(c["file"]).is_absolute() for c in original_recipe["clips"])
+assert not any(".render-" in s["file"] for s in product["sources"])
+with wave.open(str(earlier / "创作/score.wav")) as music:
+    assert music.getnframes() == 96000 and music.getnchannels() == 2
+    assert any(music.readframes(96000))
+for index in range(1, 4):
+    lines = (earlier / f"创作/ring-{index}.obj").read_text(encoding="ascii").splitlines()
+    assert sum(line.startswith("v ") for line in lines) > 1000
+    assert sum(line.startswith("f ") for line in lines) > 2000
+motion = call(
+    [
+        ff,
+        "-v",
+        "error",
+        "-i",
+        earlier / "preview.mp4",
+        "-vf",
+        "scale=36:64",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "gray",
+        "-",
+    ]
+)
+assert len(motion) == 60 * 36 * 64
+assert sum(abs(a - b) for a, b in zip(motion[:2304], motion[2304 * 4 : 2304 * 5])) > 5000
+events = [e[1] for e in ve("job", test["id"])["events"]]
+assert "构建三维模型" in events and "三维渲染 9/9" in events and "合成原创配乐" in events
+tracks = json.loads(get(url + "review/" + str(test["id"])))["tracks"]
+assert len(tracks[0]["items"]) == 9 and any(t["id"] == "music" for t in tracks)
+revised = ve("show", test["work"], 1)
+revised["product"]["rings"][0]["metal"] = "black"
+revised["score"]["seed"] = 17
+variant = ve("run", ve("begin", "edit", "-", "改色与换旋律", 1)["id"], recipe=revised)
+assert variant["generated"]["shot-01.mp4"] != product["generated"]["shot-01.mp4"]
+assert variant["generated"]["shot-02.mp4"] == product["generated"]["shot-02.mp4"]
+assert variant["generated"]["score.wav"] != product["generated"]["score.wav"]
+assert ve("show", test["work"], 1) == original_recipe
+# Simulate a lost preview in the disposable test directory and reconstruct from the project.
+(earlier / "preview.mp4").unlink()
+recovered = ve("run", ve("begin", "export", "-", "从分镜恢复首版", 1)["id"])
+assert recovered["frames"] == 60 and recovered["audio"]
+assert sha(Path(recovered["dir"]) / "captions.srt") == product["hashes"]["captions.srt"]
+assert ve("status")["current"]["selected"] == 2
+audio_only = ve(
+    "run",
+    ve("begin", "new", "音乐测试", "用原有镜头配乐")["id"],
+    recipe={
+        "size": [180, 320],
+        "clips": [{"file": original_recipe["clips"][0]["file"], "duration": 0.2}],
+        "score": {"style": "velvet", "bpm": 92},
+    },
+)
+assert audio_only["audio"] and list(audio_only["generated"]) == ["score.wav"]
+with wave.open(str(Path(audio_only["dir"]) / "创作/score.wav")) as music:
+    assert any(music.readframes(music.getnframes()))
+assert ve("update")["version"] == current
+assert ve("show", test["work"], 2)["score"]["seed"] == 17
+assert all(sha(earlier / "创作" / n) == h for n, h in product["generated"].items())
 record = {
+    "creation": {"shots": 9, "models": 3, "audio": True, "recovery": True, "edit": True},
     "platform": platform.platform(),
     "release": sha(root / "release.json"),
     "doctor": after,
@@ -409,19 +620,4 @@ record = {
     "updated": True,
     "modified_file_protected": True,
 }
-(area / "native.json").write_text(json.dumps(record, indent=2), encoding="utf8")
-print(json.dumps(record), flush=True)
-# Invalidate this test server's identity without closing another project's process.
-version = home / "VERSION"
-saved = version.read_bytes()
-version.write_bytes(b"test-complete")
-try:
-    time.sleep(3.5)
-    try:
-        get(url + "ping")
-    except OSError:
-        pass
-    else:
-        raise AssertionError("test server should have exited")
-finally:
-    version.write_bytes(saved)
+finish(record)

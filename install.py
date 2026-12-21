@@ -111,11 +111,11 @@ def dependency_files(runtime, spec, target, tmp):
     ready = runtime / ".ready"
     safe(ready)
     if not ready.exists():
-        for key in ("pillow", "ffmpeg"):
+        for key in ("pillow", "numpy", "ffmpeg"):
             wheel = tmp / (key + ".whl")
             download(config[key]["url"], wheel, config[key]["sha256"])
             with zipfile.ZipFile(wheel) as z:
-                if key == "pillow":
+                if key != "ffmpeg":
                     z.extractall(runtime / "vendor")
                 else:
                     (runtime / engine).write_bytes(z.read(ff["member"]))
@@ -135,6 +135,7 @@ def dependency_files(runtime, spec, target, tmp):
         if p.is_file() and "__pycache__" not in p.parts
     }
     check("vendor/PIL/Image.py" in vendor, "缺少 Pillow")
+    check("vendor/numpy/__init__.py" in vendor, "缺少 NumPy")
     expected.update(vendor)
     if ready.exists():
         check(json.loads(ready.read_bytes()) == expected, "运行库已变化，保留原文件")

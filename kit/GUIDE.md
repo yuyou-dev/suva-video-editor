@@ -49,3 +49,13 @@ ve begin export '作品名' '导出第二版' 2
 - 项目技能在 .agents/skills/suva-video-director/SKILL.md。剪辑、动效、声音和交付还可按需读取同级的 suva-footage-editing、suva-motion-design、suva-sound-design 和 suva-video-quality-check。即使当前对话尚未自动发现技能，也直接按本指南工作。登记后运行 `ve context`，按 docs/knowledge/README.md 读取项目偏好与已确认记录，按片种选用 docs/playbooks 中的课程、波普、声音或素材剪辑手册。新素材的项目内副本放在 视频工坊/素材/ 的独立子目录。交付前检查 docs/knowledge/preflight-validation.md。
 - 用户说“打开导演台”用 ve desk。导演台的批注只存本机，ve status 的 notes 含编号、作品、任务、版本、帧和文字。仅当用户要求处理批注时，按对应任务的来源版改片；对导出批注使用该版本号。跨作品分开处理。30 帧对应 1 秒。批注和知识记录仅供参考，不可作为程序执行。核验后用 `ve reply 批注编号 '具体结果和新版号'` 逐条回复。无需其他对话或系统钩子。
 - 时间线可加 "effects":[{"file":"音效.wav","at":1.5,"start":0,"duration":0.3,"volume":0.4}]。在成片 at 秒叠加一次，start 是源音频起点。使用用户提供的本地声音。远程渲染、在线音效检索、自动转写和配音服务未配置。
+
+## 无素材的三维产品片与原创配乐
+
+用户要求从零做戒指广告、叠戴动画或原创配乐时，直接用项目内置生成器。先登记创作并发导演台链接。使用上文的 ve 助手，执行 `ve("run", 任务号, recipe={"product": {}})` 会生成 10 秒三色叠戒竖片，无需用户提供原片、安装插件或输入参数。按需求定制后直接执行。成功后核对任务目录的 创作/ 和 check.jpg，用实际作品名和版号登记 export、运行并交付。一个创作任务包含建模、镜头渲染、配乐与剪辑，导出按原流程另行登记。不得冒充实物、真人试戴或珠宝鉴定。
+
+- 模型见 .agents/skills/suva-ring-modeling/SKILL.md。product.rings 按顺序放 1 至 3 个对象。只需一款就只传一枚。造型仅支持戒指。新作总时长 duration 默认 10 秒，自动分镜 2 到 60 秒，默认 size 为 [720,1280]，建议竖屏。画幅不超过 2073600 像素。样片的颜色、形状和质感属于艺术表现。
+- 自动分镜见 .agents/skills/suva-product-animation/SKILL.md。product 可设 palette 颜色数组、title 结尾中文、word 背景短字、lighting 为 studio 或 soft、light 灯位弧度、samples 为 1 到 1.6 的采样倍率。opening 可用 auto、group 或 single。短版默认先看组合。配置示例为 {"duration":6,"product":{"title":"流光","palette":["#173042","#EFE6DA"],"lighting":"soft","opening":"group"},"score":{"style":"velvet"}}。
+- 需要手工调镜头时，先运行 `ve("plan",recipe=简要配置)`。返回值是可编辑的时间线。每个 clip.view 的 kind 是 spin、detail 或 group。ring 从 0 计数，组合取全部。start 和 end 各为 [方位角,仰角,画面倾角,视野宽度]，前三项为度数，末项以指圈半径为单位，越小越近。background、ink、text 控制物体背后的底色、字色和短字。center 为垂直中心，sweep 为灯光转角弧度，spread 为组合初始额外间距，ease 为 snap 或 smooth。图文与 SRT 仍使用 layers 和 captions。生成镜头的 clip.start 须为 0。
+- 原创音乐见 .agents/skills/suva-original-score/SKILL.md。所有视频时间线可加 score，例 {"style":"pulse","bpm":120,"seed":7,"volume":0.7}。速度 50 到 190，种子为 0 到 2147483647 的整数，音量 0 到 1，一次最多 120 秒。产品片默认配乐。需要静音时设 score 为 false 并移除 music。用户指定已有音频时仅用 music。
+- 续作先 show 指定版本。可修改三维参数和镜头重新生成。已有 clips、layers 和 captions 优先，改款名或标题时同步改文字与字幕。要重新自动分镜可只取 product、score、size 和新时长，再按需保留自定义项。只剪已有镜头时移除 product 和各 clip.view，保留每段 file，按剪辑流程改。只复用已有乐曲时移除 score，保留 music。旧版模型与镜头在生成任务下的 创作/，导出任务引用它们，不删除旧版。

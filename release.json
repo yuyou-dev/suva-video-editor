@@ -17,6 +17,10 @@
         "sha256": "b1ae3173414b5fc5f538a726c4e48ea97edc0d2cdc11f103afee655c463fa742",
         "url": "https://files.pythonhosted.org/packages/40/5c/f3d8a657d362cc93b81aab8feda487317da5b5d31c0e1fdfd5e986e55d17/imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl"
       },
+      "numpy": {
+        "sha256": "de749064336d37e340f640b05f24e9e3dd678c57318c7289d222a8a2f543e90c",
+        "url": "https://files.pythonhosted.org/packages/66/ee/560deadcdde6c2f90200450d5938f63a34b37e27ebff162810f716f6a230/numpy-2.2.6-cp312-cp312-macosx_11_0_arm64.whl"
+      },
       "pillow": {
         "sha256": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52",
         "url": "https://files.pythonhosted.org/packages/39/4b/f2ed53d83aa44ac19599ac0a54897f867fafb95f406980d1e24083f8cbe3/pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl"
@@ -33,6 +37,10 @@
         "member": "imageio_ffmpeg/binaries/ffmpeg-macos-x86_64-v7.1",
         "sha256": "9d2baaf867088508d4a3458e61eeb30e945c4ad8016025545f66c4b5aaef0a61",
         "url": "https://files.pythonhosted.org/packages/da/58/87ef68ac83f4c7690961bce288fd8e382bc5f1513860fc7f90a9c1c1c6bf/imageio_ffmpeg-0.6.0-py3-none-macosx_10_9_intel.macosx_10_9_x86_64.whl"
+      },
+      "numpy": {
+        "sha256": "41c5a21f4a04fa86436124d388f6ed60a9343a6f767fced1a8a71c3fbca038ff",
+        "url": "https://files.pythonhosted.org/packages/82/5d/c00588b6cf18e1da539b45d3598d3557084990dcc4331960c15ee776ee41/numpy-2.2.6-cp312-cp312-macosx_10_13_x86_64.whl"
       },
       "pillow": {
         "sha256": "67c8d44ad89fa7eb88de5d6ef6199b1e03dd24974f85a67639fc8badb801fe79",
@@ -51,6 +59,10 @@
         "sha256": "02fa47c83703c37df6bfe4896aab339013f62bf02c5ebf2dce6da56af04ffc0a",
         "url": "https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl"
       },
+      "numpy": {
+        "sha256": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+        "url": "https://files.pythonhosted.org/packages/36/fa/8c9210162ca1b88529ab76b41ba02d433fd54fecaf6feb70ef9f124683f1/numpy-2.2.6-cp312-cp312-win_amd64.whl"
+      },
       "pillow": {
         "sha256": "ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b",
         "url": "https://files.pythonhosted.org/packages/ff/cd/73a79ecdc822076002eb24b5e1e4a530b0bb5310fcb6d239abbec877110b/pillow-13.0.0-cp312-cp312-win_amd64.whl"
@@ -64,13 +76,14 @@
   },
   "files": {
     "LICENSE": "55eb3fe38a2380586c3a50875dc04a27849accb7e248d0135986b2a7688446d3",
-    "THIRD_PARTY.md": "092d709e208adcf8173a99cd270c269446fbe8347ec4d439aee9334c7e0e7e0a",
-    "kit/ENTRY.md": "17383a378a8bfa527a53e42833c1f0cb6b98fffb6c93f1e119f7bcc42f2ac226",
-    "kit/GUIDE.md": "4c2da30b25b633c7ccd1c6cd74800cf509e30b534afa170e30cd1000499607ec",
-    "kit/README.md": "d2eb714d4fafcce4b334f16c41f6919301587ad33d7d58cf1bac0f1638e997b6",
-    "kit/app.js": "f8f8f9bf3a95696cc5e38bbf461c5b80e927ecec1f8593034b75edcbc2a3f4dd",
-    "kit/desk.py": "76524455d5c27df8a6d87a87082683eb1db668d6664f806ea7e53a9b1be00aa8",
-    "kit/director.py": "47a90d2c28667c4d2ad19aaae9759b25d59920916b486200ac219a3575bfeda5",
+    "THIRD_PARTY.md": "5245be7d6524b8511572fef7d815741b1775349a63845516a2f1789edb8c9be2",
+    "kit/ENTRY.md": "90358d583b6e1ea300919cadb9d38eb83ee3412df0a798105e0aeaab86489d40",
+    "kit/GUIDE.md": "4ff7d08e5f93566247aca97780a17356892c582a3faf852ebad3d81ba26fcf73",
+    "kit/README.md": "17215953c24d84fa6a4ed68289c9975ced3811cec789152ae020b08b8d833931",
+    "kit/app.js": "6af3b88ad842b816c7ba38badb557c3b54454236820c0d6d39502ccc7c9d213b",
+    "kit/creation.py": "5d5ad564e568b871a9109677e6313e3ec18fc40eb627998d6d28eb1754c1cbce",
+    "kit/desk.py": "bb7ca549f1427af42a9e132974fb4340a52e2696fae4633cba786e3583f02dc0",
+    "kit/director.py": "6f1c443e755b2af90155fe664ad54cbcda76f5deebea64f9888c3651250445e1",
     "kit/docs/knowledge/README.md": "5c506d9a7fd635111c8f45a12b73797e240a5f464f465e825beb7de6c9767a4e",
     "kit/docs/knowledge/benchmarks.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "kit/docs/knowledge/ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -81,18 +94,24 @@
     "kit/docs/playbooks/pop.md": "c67f922f6eb8465d6209a03c7e8750c26cb086f3a39a9248d9b1e38d594e729a",
     "kit/docs/playbooks/sound.md": "caf771f38f839a0bb179c3871fb3c33fa0bda1082fecd9726325729ca1b24b0b",
     "kit/index.html": "c7f6defc777405673b94310c1765134eeefe3c9d6dab53627fa1482e204de3c0",
-    "kit/media.py": "f5fa2e8edc41a079610e6ec47a5f0955a212813771c5a10785a8ef57c17e5cc5",
+    "kit/media.py": "d42c3cfe61da43ed655c25d636cc7d596c9f353cd3c97d99e74b8142a90d09aa",
     "kit/platform_support.py": "bea801191579601dba565c689b7920f268a9497ec5b50e66ccb09f78a95f959c",
+    "kit/rings.py": "66bc5feae84909c233575cd48ad4d00a9f12ae534fe5127c148c4e3be6e7bdc7",
+    "kit/score.py": "c6b0e869da0ba737fd0c967309926672169a5558f4cc893248fef214b03024bf",
     "kit/skills/suva-footage-editing/SKILL.md": "1cdf5cc35c4a10b78bfcfe9b3494c841cd29303d4899fc0db545a13137200240",
     "kit/skills/suva-motion-design/SKILL.md": "facc42b5eecde6be1fff936460476e1a3b2601f59fd7173c304dc41eea4e577c",
-    "kit/skills/suva-sound-design/SKILL.md": "c3b238d44e0e6753f70935dd1a9f2a5fddcdf3de2d54944631b94d07ff01b1ee",
-    "kit/skills/suva-video-director/SKILL.md": "b54c0e7f79d1642f254335f5fd59ea789767ed94c3a39f401d2026050e70b401",
+    "kit/skills/suva-original-score/SKILL.md": "13de9769a6ccdfae01f5e38672a85e4413b24fd010881c6f1530561c0940d668",
+    "kit/skills/suva-product-animation/SKILL.md": "c1a2ec613b327e00fa6af58cce2a48013aff2ef4c45139c9418f90cc09cfc1b4",
+    "kit/skills/suva-ring-modeling/SKILL.md": "141a7e4b782901ca4b56424937f3e88c2aa4ffd5521ba237df19434a4fd30056",
+    "kit/skills/suva-sound-design/SKILL.md": "ae5dd39121b915f748d9de6ed3ff1280f6f04db468a517a9d913939fc2fd364b",
+    "kit/skills/suva-video-director/SKILL.md": "152d4dadc3e50383ece671a46b83666a6555892c9c83f9efff50069cdd1a6db7",
     "kit/skills/suva-video-quality-check/SKILL.md": "bb275ffe62e328d738e936be29bcd263f4e5c0f025fbd630ca1f0cf52c79eef4",
-    "kit/studio.py": "c4770c9cf6f7bf10959b4a0150d62fcfef35502d1e3f7ce9143c1e6337264940",
+    "kit/studio.py": "bdd67a441d47e8c978e6904aa44ccfc736e58070302ca1c14e3d2c7090de0bd4",
     "kit/style.css": "7f8e9eac3df4bd64289c919c48103d003f28bc0dad95635a7ea4d378456c7057",
+    "kit/turntable.py": "a52ba080eebe00d9498619270f89793919becbce470996f0b63d5df443a73853",
     "kit/ve.py": "b6187b3b3498ad4b80bb789038966363cc85483741156400b0315ee69c670509"
   },
-  "installer": "f3bc48270f452a80789a73540dcaa712fd287718232babbe155f30a20296f65b",
+  "installer": "256e2615a7db29519796312650541d8be5a74ae63726f799f6c9069c020454f1",
   "legacy": {
     "1.0.0": {
       "GUIDE.md": "304ecb1d802c71a268312a3669820c8819b0bd52e6cb64aedc37a8714635f463",
@@ -129,17 +148,21 @@
     "THIRD_PARTY.md",
     "VERSION",
     "app.js",
+    "creation.py",
     "desk.py",
     "director.py",
     "index.html",
     "media.py",
     "platform_support.py",
+    "rings.py",
+    "score.py",
     "studio.py",
     "style.css",
+    "turntable.py",
     "ve",
     "ve.cmd",
     "ve.py"
   ],
-  "runtime": "0c267d1edd30",
-  "version": "2.1.1"
+  "runtime": "2334815f1ed3",
+  "version": "2.2.0"
 }

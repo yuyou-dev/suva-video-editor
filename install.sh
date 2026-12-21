@@ -4,8 +4,8 @@ set -eu
 PATH=/usr/bin:/bin
 export PATH
 umask 077
-version=2.1.1
-manifest_sha=b07cf5aea964ba4a718ccb9a92a835508d07c6bd62f5dbcb7f2ab710f0d5c7c5
+version=2.2.0
+manifest_sha=bcf04a5f0afed79800d8708f006520c846b2ae2b3c391df8ad334f750509e93d
 action=${1:-install}
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64) target=mac-arm64 ;;

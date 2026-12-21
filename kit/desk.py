@@ -206,7 +206,9 @@ def launch():
         if url:
             return url
         p = spawn_server()
-        for _ in range(60):
+        # Slow cold starts can exceed three seconds on a new installation.
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
             time.sleep(0.05)
             url = current()
             if url:

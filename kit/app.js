@@ -259,6 +259,8 @@ function renderHeader(){
     kv('文件','任务-'+String(j.id).padStart(4,'0')+'/'+j.files[0]);
     kv('规格',j.size.join(' × ')+' · 30 fps');
     kv('时长',Number(j.seconds.toFixed(3))+' 秒');
+    if(j.models)kv('三维模型',j.models+' 枚戒指 · OBJ');
+    if(j.score)kv('原创配乐',({pulse:'电子',velvet:'电钢琴',air:'氛围'})[j.score.style]+' · '+j.score.bpm+' BPM');
   } else kv('状态',j.error||j.stage);
   const links=$('#links');links.replaceChildren();
   for(const name of j.files||[]) {
