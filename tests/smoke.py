@@ -71,16 +71,101 @@ def render(job, r=None):
     return movie
 
 
-def bootstrap_args(action):
-    return [*bootstrap, action, *(["private"] if private else [])]
+def isolate():
+    # Use a fresh user profile with no Git, curl or GitHub configuration.
+    profile = area / "profile"
+    profile.mkdir()
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k.upper()
+        in {
+            "SYSTEMROOT",
+            "SYSTEMDRIVE",
+            "WINDIR",
+            "OS",
+            "TEMP",
+            "TMP",
+            "TMPDIR",
+            "COMSPEC",
+            "PATHEXT",
+            "PROGRAMFILES",
+            "PROGRAMFILES(X86)",
+            "PROGRAMDATA",
+            "PROCESSOR_ARCHITECTURE",
+            "NUMBER_OF_PROCESSORS",
+            "LANG",
+            "LC_ALL",
+        }
+    }
+    env.update(HOME=str(profile), USERPROFILE=str(profile), GH_CONFIG_DIR=str(profile / "gh"))
+    if win:
+        system = Path(env["SYSTEMROOT"]) / "System32"
+        env["PATH"] = os.pathsep.join(
+            map(str, [system, system / "WindowsPowerShell/v1.0", system.parent])
+        )
+        for key in ("APPDATA", "LOCALAPPDATA"):
+            path = profile / key
+            path.mkdir()
+            env[key] = str(path)
+    else:
+        env["PATH"] = "/usr/bin:/bin"
+    os.environ.clear()
+    os.environ.update(env)
+    assert shutil.which("gh") is None
+    assert not any(key.endswith("TOKEN") for key in os.environ)
+    assert not (profile / ".netrc").exists() and not (profile / "gh").exists()
 
 
-def run_update():
-    result = json.loads(call([*wrapper[:-1], "update"]).splitlines()[-1])
+def fetch(ref, filename):
+    base = "https://raw.githubusercontent.com/yuyou-dev/suva-video-editor"
+    curl = Path(os.environ["SYSTEMROOT"]) / "System32/curl.exe" if win else "/usr/bin/curl"
+    return call(
+        [
+            curl,
+            "-q",
+            "-fsSL",
+            "--proto",
+            "=https",
+            "--retry",
+            "2",
+            "--max-time",
+            "90",
+            f"{base}/{ref}/{filename}",
+        ]
+    )
+
+
+def documented_install():
+    instructions = fetch("stable", "INSTALL.md")
+    assert instructions == (root / "INSTALL.md").read_bytes(), (
+        "stable instructions differ from checkout"
+    )
+    for name in ["LICENSE", "THIRD_PARTY.md", bootstrap[-1].name]:
+        assert fetch("stable", name) == (root / name).read_bytes(), name
+    language = "powershell" if win else "sh"
+    snippet = instructions.decode().split("```" + language + "\n", 1)[1].split("```", 1)[0]
+    launch = area / ("start.ps1" if win else "start.sh")
+    launch.write_bytes(snippet.encode("ascii"))
+    result = call(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", snippet]
+        if win
+        else ["/bin/sh", launch]
+    )
+    assert not list(project.glob(".suva-start.*"))
+    return json.loads(result.splitlines()[-1])
+
+
+def run_update(migrate=False):
+    result = (
+        documented_install()
+        if migrate
+        else json.loads(call([*wrapper[:-1], "update"]).splitlines()[-1])
+    )
     assert result["version"] == current, result
     loaded = json.loads((home / "installed.json").read_bytes())
     assert loaded["version"] == current
-    assert loaded["source"] == ("github-private" if private else str(root))
+    assert loaded["source"] == ("github-stable" if public else str(root))
     for name, expected in manifest["files"].items():
         if name.startswith("kit/docs/") or name == "kit/ENTRY.md":
             continue
@@ -94,25 +179,16 @@ def run_update():
 
 manifest = json.loads((root / "release.json").read_bytes())
 current = manifest["version"]
-private = "--private" in sys.argv
-ref = sys.argv[sys.argv.index("--private") + 1] if private else "checkout"
-if private:
-    assert ref in ("stable", "v2.0.1")
+public = "--public" in sys.argv
+ref = sys.argv[sys.argv.index("--public") + 1] if public else "checkout"
+assert ref in ("stable", "v2.0.2", "migrate", "checkout")
+migrate = ref == "migrate"
+upgrade = migrate or ref.startswith("v")
+isolate()
+if public:
+    assert "--cache" not in sys.argv
     script = area / bootstrap[-1].name
-    endpoint = f"repos/yuyou-dev/suva-video-editor/contents/{script.name}?ref={ref}"
-    script.write_bytes(
-        call(
-            [
-                "gh",
-                "api",
-                "--hostname",
-                "github.com",
-                "-H",
-                "Accept: application/vnd.github.raw+json",
-                endpoint,
-            ]
-        )
-    )
+    script.write_bytes(fetch("v2.0.2" if migrate else ref, script.name))
     if ref == "stable":
         assert sha(script) == sha(bootstrap[-1]), "stable entry differs from checkout"
     bootstrap[-1] = script
@@ -122,29 +198,17 @@ prefix = b"" if ref == "stable" else "自有指引\r\n".encode()
 if prefix:
     guide.write_bytes(prefix)
 if ref == "stable":
-    # Execute the documented bootstrap unchanged, including byte-preserving
-    # Windows downloads. Only the trusted checked-out instructions are used.
-    instructions = (root / "INSTALL.md").read_text(encoding="utf8")
-    language = "powershell" if win else "sh"
-    snippet = instructions.split("```" + language + "\n", 1)[1].split("```", 1)[0]
-    launch = area / ("start.ps1" if win else "start.sh")
-    launch.write_bytes(snippet.encode("ascii"))
-    call(
-        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", snippet]
-        if win
-        else ["/bin/sh", launch]
-    )
-    assert not list(project.glob(".suva-start.*"))
+    assert documented_install()["version"] == current
 else:
-    call(bootstrap_args("install"))
+    call([*bootstrap, "install"])
 receipt = json.loads((home / "installed.json").read_bytes())
 runtime = project / receipt["runtime"]
 python = runtime / ("python/python.exe" if win else "python/bin/python3.12")
 ff = runtime / ("ffmpeg.exe" if win else "ffmpeg")
 assert guide.read_bytes() == prefix + (root / "kit/ENTRY.md").read_bytes()
 doctor = ve("doctor")
-assert doctor["version"] == (ref[1:] if ref.startswith("v") else current)
-assert receipt["source"] == ("github-private" if private else str(root))
+assert doctor["version"] == ("2.0.2" if upgrade else current)
+assert receipt["source"] == ("github-stable" if public else str(root))
 assert len(doctor["skills"]) == 5 and doctor["database"] == "ok"
 assert len(doctor["playbooks"]) == 4 and doctor["knowledge"]
 assert doctor["platform"] == (
@@ -222,7 +286,7 @@ guide_hash = sha(guide)
 app_hash = sha(home / "installed.json")
 # Force a post-replacement doctor failure in an isolated copy of the source.
 # The original files, database and working release must all survive.
-if not private:
+if not public:
     with tempfile.TemporaryDirectory(dir=area) as fixture:
         fixture = Path(fixture)
         for name in (
@@ -270,16 +334,24 @@ assert (
     and sha(home / "installed.json") == app_hash
     and ve("status") == snapshot
 )
-call(bootstrap_args("install"))
-change = run_update()
+call([*bootstrap, "install"])
+if migrate:
+    # Old private and public installs differ in the recorded source only.
+    # Use an actual v2.0.2 payload and simulate just this one receipt field.
+    original = home / "installed.json"
+    prior = json.loads(original.read_bytes())
+    prior["source"] = "github-private"
+    original.write_text(json.dumps(prior, sort_keys=True), encoding="utf8")
+    assert ve("doctor") == doctor
+change = run_update(migrate)
 assert change["previous"] == doctor["version"]
-if ref.startswith("v"):
+if upgrade:
     assert (
         change["backup"]
         and (project / change["backup"] / "视频工坊/VERSION").read_text().strip()
         == doctor["version"]
     )
-    assert "拒绝降级".encode() in call(bootstrap_args("update"), ok=False)
+    assert "拒绝降级".encode() in call([*bootstrap, "update"], ok=False)
     assert ve("doctor")["version"] == current
     assert run_update()["previous"] == current
 assert guide.read_bytes().startswith(prefix)
@@ -299,6 +371,8 @@ assert tamper.read_bytes() == saved + b"changed" and sha(export) == sha(edited)
 tamper.write_bytes(saved)
 after = ve("doctor")
 assert after["version"] == current and len(after["skills"]) == 5
+assert not list(project.glob(".suva-setup.*")) and not list(project.glob(".suva-update.*"))
+assert shutil.which("gh") is None and not Path(os.environ["GH_CONFIG_DIR"]).exists()
 assert json.loads(get(url + "state"))["current"]["selected"] == 2
 assert len(ve("status")["jobs"]) == 3
 assert (export.parent / "captions.srt").read_bytes() == (
@@ -315,11 +389,17 @@ record = {
     "backup": bool(change["backup"]),
     "note_preserved": True,
     "bad_manifest_rejected": True,
-    "running_refused": True if not private else None,
-    "rollback": True if not private else None,
+    "running_refused": True if not public else None,
+    "rollback": True if not public else None,
     "empty_project": not prefix,
-    "channel": receipt["source"] if private else "checkout",
-    "downgrade_rejected": ref.startswith("v"),
+    "channel": json.loads((home / "installed.json").read_bytes())["source"]
+    if public
+    else "checkout",
+    "github_cli": shutil.which("gh"),
+    "fresh_profile": True,
+    "token_present": any(key.endswith("TOKEN") for key in os.environ),
+    "migration_fixture": migrate,
+    "downgrade_rejected": upgrade,
     "original": srcsha,
     "first": old,
     "second": sha(edited),

@@ -1,12 +1,12 @@
-name: Native install and video tests
+name: Anonymous install and video tests
 on:
   workflow_dispatch:
   push:
     branches: [stable]
-permissions:
-  contents: read
+permissions: {}
 jobs:
   native:
+    if: github.repository == 'yuyou-dev/suva-video-editor' && github.ref == 'refs/heads/stable' && !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:
@@ -14,23 +14,76 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      # These two steps run only on disposable GitHub-hosted machines.
+      - name: Remove the preinstalled GitHub CLI on hosted Mac
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          if [[ -n "$(brew list --versions gh 2>/dev/null || true)" ]]; then
+            brew uninstall --ignore-dependencies gh
+          fi
+          hash -r
+          if command -v gh >/dev/null; then
+            path=$(command -v gh)
+            case "$path" in
+              /usr/local/bin/gh|/opt/homebrew/bin/gh) sudo /bin/rm -f "$path" ;;
+              *) echo "Unexpected GitHub CLI location $path"; exit 1 ;;
+            esac
+          fi
+          hash -r
+          if command -v gh || [[ -n "$(brew list --versions gh 2>/dev/null || true)" ]]; then exit 1; fi
+          test ! -f "$HOME/.config/gh/hosts.yml"
+          echo "No GitHub CLI or account configuration"
+      - name: Uninstall GitHub CLI on hosted Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires a hosted runner' }
+          $uninstall = @(
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          )
+          function Get-GitHubCliPackage {
+            Get-ItemProperty -Path $uninstall -ErrorAction SilentlyContinue |
+              Where-Object { $_.DisplayName -eq 'GitHub CLI' }
+          }
+          foreach ($pkg in Get-GitHubCliPackage) {
+            if ($pkg.PSChildName -notmatch '^\{[A-Fa-f0-9-]{36}\}$') { throw 'Expected the hosted MSI' }
+            $msi = Start-Process msiexec.exe -ArgumentList @('/x', $pkg.PSChildName, '/qn', '/norestart') -Wait -PassThru
+            if ($msi.ExitCode -notin 0,3010) { throw "MSI exit $($msi.ExitCode)" }
+          }
+          if ((Get-GitHubCliPackage) -or (Get-Command gh.exe -ErrorAction SilentlyContinue)) { throw 'GitHub CLI still installed' }
+          if (Test-Path "$env:APPDATA\GitHub CLI\hosts.yml") { throw 'Existing account' }
+          Write-Output 'No GitHub CLI or account configuration'
+      - name: Fetch the tested commit anonymously
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          if command -v gh; then exit 1; fi
+          curl -q -fsSL --proto '=https' --retry 3 --max-time 90 "https://codeload.github.com/yuyou-dev/suva-video-editor/tar.gz/$GITHUB_SHA" -o source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
       - name: Check pinned sources
-        run: python -IB -X utf8 tests/build.py --check
-      - name: Checkout install, rollback and active job protection
-        run: python -IB -X utf8 tests/smoke.py
-      - name: Private stable install and same-version update
-        if: ${{ !cancelled() && github.ref == 'refs/heads/stable' && github.event.repository.private }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -IB -X utf8 tests/smoke.py --private stable
-      - name: Private upgrade from v2.0.1 and downgrade protection
-        if: ${{ !cancelled() && github.ref == 'refs/heads/stable' && github.event.repository.private }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -IB -X utf8 tests/smoke.py --private v2.0.1
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" --version
+          "$py" -IB -X utf8 tests/build.py --check
+          echo "DRIVER=$py" >> "$GITHUB_ENV"
+      - name: Fresh project from public instructions and same-version update
+        shell: bash
+        run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public stable'
+      - name: Anonymous v2.0.2 to stable upgrade and downgrade protection
+        shell: bash
+        run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public v2.0.2'
+      - name: Migrate an old private source receipt without signing in
+        shell: bash
+        run: '"$DRIVER" -IB -X utf8 tests/smoke.py --public migrate'
+      - name: Rollback and active job protection with isolated fixtures
+        shell: bash
+        run: '"$DRIVER" -IB -X utf8 tests/smoke.py'

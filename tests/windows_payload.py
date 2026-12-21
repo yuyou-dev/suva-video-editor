@@ -84,7 +84,7 @@ s = s.replace("$system = [Environment]::SystemDirectory", "$system = '/usr/bin'"
 s = s.replace("$env:OS -ne 'Windows_NT'", "$false")
 s = s.replace("'tar.exe'", "'tar'").replace("'curl.exe'", "'curl'")
 s = s.replace(
-    "& $exe -IB -X utf8 $installer $target $Action $tmp @client",
+    "& $exe -IB -X utf8 $installer $target $Action $tmp",
     "Set-Content -LiteralPath $ready -Value 'staging check only'\n    $LASTEXITCODE=0",
 )
 (area / "install.ps1").write_text(s)

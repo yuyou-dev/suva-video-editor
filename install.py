@@ -71,7 +71,7 @@ def download(url, dest, expected=None):
         check(sha(dest) == expected, "下载摘要不一致 " + dest.name)
 
 
-def get_sources(spec, tmp, client=None):
+def get_sources(spec, tmp):
     wanted = spec["files"]
     data = {}
     if (SOURCE / "kit").is_dir():
@@ -81,22 +81,11 @@ def get_sources(spec, tmp, client=None):
             data[name] = path.read_bytes()
     else:
         archive = tmp / "source.tgz"
-        if client:
-            check(Path(client).is_absolute(), "请使用本机已授权的 GitHub CLI")
-            endpoint = "repos/yuyou-dev/suva-video-editor/tarball/v" + spec["version"]
-            with archive.open("xb") as stream:
-                subprocess.run(
-                    [client, "api", "--hostname", "github.com", endpoint],
-                    stdout=stream,
-                    check=True,
-                    timeout=150,
-                )
-        else:
-            download(
-                "https://codeload.github.com/yuyou-dev/suva-video-editor/tar.gz/refs/tags/v"
-                + spec["version"],
-                archive,
-            )
+        download(
+            "https://codeload.github.com/yuyou-dev/suva-video-editor/tar.gz/refs/tags/v"
+            + spec["version"],
+            archive,
+        )
         with tarfile.open(archive, "r:gz") as tar:
             for item in tar:
                 name = item.name.partition("/")[2]
@@ -243,7 +232,7 @@ def guide_content(spec, entry):
     return text.encode()
 
 
-def layout(spec, data, runtime, target, client=None):
+def layout(spec, data, runtime, target):
     entry = data.pop("ENTRY.md").decode()
     skills = {}
     content = {GUIDE: guide_content(spec, entry)}
@@ -269,9 +258,7 @@ def layout(spec, data, runtime, target, client=None):
         "target": target,
         "runtime": runtime.name,
         "entry": entry,
-        "source": "github-private"
-        if client
-        else (str(SOURCE) if (SOURCE / "kit").is_dir() else "github-stable"),
+        "source": str(SOURCE) if (SOURCE / "kit").is_dir() else "github-stable",
         "engine": config["ffmpeg"]["binary"],
         "skills": skills,
         "program": {k: digest(v) for k, v in data.items() if not k.startswith("docs/")},
@@ -361,7 +348,7 @@ def publish(content, previous, old, runtime, hashes):
     return backup if saved else None
 
 
-def install(target, action, directory, client=None):
+def install(target, action, directory):
     tmp = Path(directory).resolve()
     check(tmp.parent == ROOT and tmp.name.startswith(".suva-setup."), "暂存目录异常")
     spec = json.loads((SOURCE / "release.json").read_bytes())
@@ -378,11 +365,11 @@ def install(target, action, directory, client=None):
             with idle():
                 pass
             safe(GUIDE)
-            data = get_sources(spec, tmp, client)
+            data = get_sources(spec, tmp)
             guide_before = (
                 GUIDE.read_bytes() if GUIDE.is_file() and not GUIDE.is_symlink() else None
             )
-            content = layout(spec, data, runtime, target, client)
+            content = layout(spec, data, runtime, target)
             for p, b in content.items():
                 safe(p)
                 if (

@@ -10,6 +10,8 @@ import json, os, subprocess
 from pathlib import Path
 
 home = Path("视频工坊")
+
+
 def ve(*args, recipe=None):
     runtime = Path(json.loads((home / "installed.json").read_bytes())["runtime"])
     python = runtime / ("python/python.exe" if os.name == "nt" else "python/bin/python3.12")
@@ -20,7 +22,7 @@ def ve(*args, recipe=None):
     return json.loads(output.splitlines()[-1] if args[0] == "update" else output)
 ```
 
-只要求更新时先读 status 和 doctor。等正在渲染的任务完成，再执行 `ve update`，读新的 GUIDE.md，复查 doctor、context、status、当前选版和已有成片。若本次还要求打开导演台，用 desk 取新地址。本地安装沿用原源码目录。联网安装从官方仓库 stable 更新。installed.json 的 source 为 github-private 时使用已获仓库读取权限的 GitHub CLI，权限失效须保留现有版本，不索取令牌或切换来源。仅在负责人明确指定新的本地源码目录时才运行 `ve update --from 源码绝对路径`，不要猜测公网来源。若安装或更新失败，检查来源、网络、文件冲突和摘要，保留现场并自行排查，不得擅自删除或覆盖项目文件、改系统权限或改用陌生镜像。不要向用户宣称没有完成的更新已经成功。
+只要求更新时先读 status 和 doctor。等正在渲染的任务完成，再执行 `ve update`，读新的 GUIDE.md，复查 doctor、context、status、当前选版和已有成片。若本次还要求打开导演台，用 desk 取新地址。公开安装从官方仓库 stable 匿名更新，不使用 GitHub CLI、账号或令牌。负责人指定的本地安装沿用原源码目录。旧版安装记录若为 github-private，按官方 stable 分支 INSTALL.md 的迁移步骤原位更新。仅在负责人明确指定新的本地源码目录时才运行 `ve update --from 源码绝对路径`，不要猜测公网来源。若安装或更新失败，检查来源、网络、文件冲突和摘要，保留现场并自行排查，不得擅自删除或覆盖项目文件、改系统权限或改用陌生镜像。不要向用户宣称没有完成的更新已经成功。
 
 ## 创作和交付
 

@@ -64,10 +64,10 @@
   },
   "files": {
     "LICENSE": "55eb3fe38a2380586c3a50875dc04a27849accb7e248d0135986b2a7688446d3",
-    "THIRD_PARTY.md": "bd458b8dc75e7ab4f5ad80f6c1733f16cf06c17f8ffc16391cc996d86a75f79b",
+    "THIRD_PARTY.md": "092d709e208adcf8173a99cd270c269446fbe8347ec4d439aee9334c7e0e7e0a",
     "kit/ENTRY.md": "17383a378a8bfa527a53e42833c1f0cb6b98fffb6c93f1e119f7bcc42f2ac226",
-    "kit/GUIDE.md": "0f2bfaf1c4ed050fc4f3733d610ce5692d8cd2859938e5bdece39e64ea15de48",
-    "kit/README.md": "7808e7171c87b195cf39b4288ebcf656564480dade9025c99515ae6e29583bb1",
+    "kit/GUIDE.md": "4c2da30b25b633c7ccd1c6cd74800cf509e30b534afa170e30cd1000499607ec",
+    "kit/README.md": "067b243d568bb6713dd2e019966c255f27ca2add612463dce3751797645a141c",
     "kit/app.js": "f8f8f9bf3a95696cc5e38bbf461c5b80e927ecec1f8593034b75edcbc2a3f4dd",
     "kit/desk.py": "76524455d5c27df8a6d87a87082683eb1db668d6664f806ea7e53a9b1be00aa8",
     "kit/director.py": "47a90d2c28667c4d2ad19aaae9759b25d59920916b486200ac219a3575bfeda5",
@@ -90,9 +90,9 @@
     "kit/skills/suva-video-quality-check/SKILL.md": "bb275ffe62e328d738e936be29bcd263f4e5c0f025fbd630ca1f0cf52c79eef4",
     "kit/studio.py": "c4770c9cf6f7bf10959b4a0150d62fcfef35502d1e3f7ce9143c1e6337264940",
     "kit/style.css": "7f8e9eac3df4bd64289c919c48103d003f28bc0dad95635a7ea4d378456c7057",
-    "kit/ve.py": "656d30b897416790590499b0d0baf15e1fcf1e5832d4de4b0a40de679a9025fe"
+    "kit/ve.py": "b6187b3b3498ad4b80bb789038966363cc85483741156400b0315ee69c670509"
   },
-  "installer": "092eaf05ac5b86dc06c5f104de6c40e5c396e0cc9f033cfd4594067a2a8ac02b",
+  "installer": "f3bc48270f452a80789a73540dcaa712fd287718232babbe155f30a20296f65b",
   "legacy": {
     "1.0.0": {
       "GUIDE.md": "304ecb1d802c71a268312a3669820c8819b0bd52e6cb64aedc37a8714635f463",
@@ -141,5 +141,5 @@
     "ve.py"
   ],
   "runtime": "0c267d1edd30",
-  "version": "2.0.2"
+  "version": "2.1.0"
 }

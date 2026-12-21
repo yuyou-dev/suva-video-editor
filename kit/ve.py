@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,8 +14,7 @@ WIN = os.name == "nt"
 
 def update(local=None):
     # The official stable branch is the trust root. The bootstrap pins the release manifest.
-    private = not local and INSTALL.get("source") == "github-private"
-    if not local and not private and INSTALL.get("source") != "github-stable":
+    if not local and INSTALL.get("source") not in ("github-stable", "github-private"):
         local = INSTALL.get("source")
         if not local or not (Path(local) / "release.json").is_file():
             sys.exit("原本地源码不可用，请核对负责人指定的更新源")
@@ -28,27 +26,6 @@ def update(local=None):
             if not Path(local).is_absolute():
                 sys.exit("需要授权源码的绝对路径")
             script = Path(local) / name
-        elif private:
-            client = shutil.which("gh")
-            if not client:
-                sys.exit("私有版本需要已获仓库访问权限的 GitHub CLI")
-            script = Path(tmp) / name
-            endpoint = "repos/yuyou-dev/suva-video-editor/contents/" + name + "?ref=stable"
-            with script.open("xb") as stream:
-                subprocess.run(
-                    [
-                        client,
-                        "api",
-                        "--hostname",
-                        "github.com",
-                        "-H",
-                        "Accept: application/vnd.github.raw+json",
-                        endpoint,
-                    ],
-                    check=True,
-                    stdout=stream,
-                    timeout=90,
-                )
         else:
             script = Path(tmp) / name
             subprocess.run(
@@ -98,8 +75,7 @@ def update(local=None):
             )
             if probe.returncode == 0 and probe.stdout.strip() == b"default":
                 command[-1:-1] = ["-ExecutionPolicy", "RemoteSigned"]
-        channel = ["private"] if private else []
-        subprocess.run([*command, script, "update", *channel], cwd=HOME.parent, check=True)
+        subprocess.run([*command, script, "update"], cwd=HOME.parent, check=True)
 
 
 if __name__ == "__main__":

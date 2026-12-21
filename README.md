@@ -2,19 +2,19 @@
 
 在 Codex 本地项目里用中文做视频。发素材剪辑，或直接描述想要的图文动效。导演台显示进度、回看片段、按帧批注。成片和工程保存在本机，回到同一项目可以继续修改。
 
-**私有测试版**　仅授权测试者可从 [stable](https://github.com/yuyou-dev/suva-video-editor/tree/stable) 安装和更新。当前需要本机 GitHub CLI 已登录有权读取仓库的账号。只有 Codex 登录权限无法读取私有仓库。没有公开下载入口。负责人也可以使用[本地源码](INSTALL.md)。
+**公开下载 · 源码可见限制许可**　Windows 和 Mac 使用同一个[稳定版入口](https://github.com/yuyou-dev/suva-video-editor/tree/stable)。无需注册或登录 GitHub，无需 GitHub CLI、Git 或预装 Python 和 FFmpeg。
 
 ## 学员入口
 
-在 Codex 中选择一个可写的本地项目文件夹，把下面这句话发到项目对话里。Mac 和 Windows 用同一句。
+在 Codex 中选择一个可写的本地项目文件夹，发送下面这句话。
 
-> 请从 https://github.com/yuyou-dev/suva-video-editor 的 stable 分支按 INSTALL.md 私有仓库流程把 SUVA Video Editor 安装到当前项目，自动准备依赖并检查能否使用。
+> 请按 https://raw.githubusercontent.com/yuyou-dev/suva-video-editor/stable/INSTALL.md 把 SUVA Video Editor 安装到当前项目，自动准备依赖并完成自检。
 
 以后在同一项目里更新只需说
 
-> 请把 SUVA Video Editor 更新到最新稳定版，保留作品、素材、批注和知识库。
+> 请把当前项目的 SUVA Video Editor 更新到最新公开稳定版，保留原片、作品、批注和知识库，完成后自检。
 
-已安装的本地试用版从本机原源码目录更新。联网版只在你请求更新时检查稳定版。具备上述权限后，学员无需下载压缩包、手动操作终端或安装视频工具。
+首次从私有测试版迁移时，给助手附上同一份[安装指引](https://raw.githubusercontent.com/yuyou-dev/suva-video-editor/stable/INSTALL.md)。它会在原项目切换更新来源。以后只在你要求更新时联网检查。学员无需手动下载、解压、操作终端或配置系统。
 
 ## 可以这样用
 
